@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fence Race</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: game night at the kitchen table, playful but tidy
+   IDEA: a wooden board game with a felt top, glass marbles and coloured fence pegs
+   PICTURE: the live board itself, with a gold star square at the centre that everyone races to
+   COLOUR and TYPE: forest-green felt, honey wood, gold star; Fredoka for headings, Nunito for text
+   LAYOUT: modest title, board first and large, controls under it, a slim rail of players and rules */
+:root{color-scheme:light dark;--bg:light-dark(#1d5a43,#0c241c);--bg2:light-dark(#2a7356,#123528);--ink:#f4f7f0;--mute:#bcd3c5;--felt:light-dark(#0f3d2d,#0a2a1f);--cell:light-dark(#1f6b50,#17543f);--wood1:#d39558;--wood2:#8a5228;--gold:#ffc83d;--card:rgba(0,0,0,.24);--line:rgba(255,255,255,.14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 80% at 30% 0%,var(--bg2),var(--bg) 60%);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.btn,.pl b{font-family:Fredoka,Nunito,system-ui,sans-serif}
+.wrap{max-width:1160px;margin:0 auto;padding:clamp(14px,3vw,36px) max(4vw,14px) 40px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:clamp(18px,3vw,36px);align-items:start}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+h1{margin:0;font-size:clamp(32px,5vw,46px);line-height:1.05;font-weight:700;letter-spacing:.5px}
+header p{margin:0;color:var(--mute)}
+.main{display:flex;flex-direction:column;align-items:center;gap:14px}
+.frame{position:relative;width:min(100%,max(320px,calc(100vh - 290px)));padding:clamp(8px,1.6vw,16px);border-radius:24px;background:repeating-linear-gradient(100deg,rgba(255,255,255,.05) 0 3px,transparent 3px 11px),linear-gradient(145deg,var(--wood1),var(--wood2));box-shadow:0 22px 44px rgba(0,0,0,.38),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.25)}
+.felt{background:var(--felt);border-radius:14px;box-shadow:inset 0 3px 10px rgba(0,0,0,.5)}
+svg{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.dot{transition:transform .3s cubic-bezier(.3,1.35,.5,1)}
+.ring{fill:none;stroke-width:3;opacity:0}
+.dot.cur .ring{opacity:1;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{stroke-width:6;opacity:.35}}
+.hint{animation:glow 1s ease-in-out infinite alternate}
+@keyframes glow{to{opacity:.45}}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.2);opacity:0}}
+.cellbtn{cursor:pointer}
+.bar{width:min(100%,max(320px,calc(100vh - 290px)));display:flex;flex-direction:column;gap:10px}
+.status{min-height:52px;padding:12px 16px;border-radius:14px;background:var(--card);border-left:6px solid var(--pc,#fff);font-weight:600}
+.status small{display:block;font-weight:400;color:var(--mute)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:flex;background:var(--card);border-radius:14px;padding:4px;gap:4px;flex:1 1 220px}
+.btn{min-height:44px;padding:0 16px;border:0;border-radius:11px;background:rgba(255,255,255,.1);color:var(--ink);font-size:16px;font-weight:600;cursor:pointer}
+.seg .btn{flex:1;background:transparent}
+.seg .btn[aria-pressed=true]{background:var(--ink);color:#163c2e}
+.btn:hover:not(:disabled){filter:brightness(1.15)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn.go{background:var(--gold);color:#3d2a00}
+aside{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border-radius:18px;padding:16px 18px}
+h2{margin:0 0 10px;font-size:20px;font-weight:600}
+.pl{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:9px 10px;border-radius:12px;border:2px solid transparent}
+.pl.cur{border-color:var(--pc);background:rgba(255,255,255,.07)}
+.pl.off{opacity:.38}
+.sw{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8 0 18%,transparent 40%),var(--pc);box-shadow:0 2px 3px #0006}
+.pl b{font-weight:600;font-size:17px}
+.st{color:var(--mute);font-size:14px;white-space:nowrap;text-align:right}
+.fn{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:3px}
+.fn i{width:14px;height:6px;border-radius:3px;background:var(--pc)}
+.fn i.used{background:rgba(255,255,255,.14)}
+.seat{display:grid;grid-template-columns:22px 70px minmax(0,1fr);align-items:center;gap:10px;margin:6px 0}
+.seat .seg{flex:none;padding:3px}
+.seat .btn{min-height:38px;padding:0 6px;font-size:14px}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+ol{margin:0;padding-left:20px}ol li{margin:4px 0}
+kbd{font:600 13px Nunito,sans-serif;background:rgba(255,255,255,.14);border-radius:5px;padding:1px 6px}
+.win{position:absolute;inset:0;display:none;place-items:center;border-radius:24px;background:rgba(6,24,17,.62);backdrop-filter:blur(2px)}
+.win.show{display:grid}
+.win div{text-align:center;background:#fffdf6;color:#1c2b24;padding:24px 30px;border-radius:20px;box-shadow:0 20px 40px #0008;max-width:86%}
+.win h2{font-size:clamp(26px,4vw,36px);margin:0 0 6px;color:var(--pc)}
+.win p{margin:0 0 16px}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.frame,.bar{width:100%}}
+@media(prefers-reduced-motion:reduce){.dot,.pop,.hint,.dot.cur .ring{transition:none;animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Fence Race</h1>
+    <p>Race your marble to the gold star. Drop fences to slow everyone else down.</p>
+  </header>
+  <section class="main">
+    <div class="frame" id="frame">
+      <div class="felt"><svg id="board" viewBox="0 0 660 660" role="img" aria-label="Game board"></svg></div>
+      <div class="win" id="win"><div><h2 id="winT"></h2><p id="winP"></p><button class="btn go" id="again">Play again</button></div></div>
+    </div>
+    <div class="bar">
+      <div class="status" id="status"></div>
+      <div class="ctrl">
+        <div class="seg" role="group" aria-label="Action">
+          <button class="btn" id="mMove" aria-pressed="true">Move</button>
+          <button class="btn" id="mFence" aria-pressed="false">Fence</button>
+        </div>
+        <button class="btn go" id="place" hidden>Place fence</button>
+        <button class="btn" id="undo">Undo</button>
+        <button class="btn" id="newg">New game</button>
+      </div>
+    </div>
+  </section>
+  <aside>
+    <div class="card"><h2>Players</h2><div id="players"></div></div>
+    <div class="card"><h2>Seats</h2><div id="seats"></div><p class="note">Changing a seat starts a new game. Several “You” seats play pass-and-play on one device.</p></div>
+    <div class="card"><h2>How to play</h2>
+      <ol>
+        <li>On your turn, either move one square or place one fence.</li>
+        <li>A fence is two squares long and blocks movement. It can't cross another fence or seal anyone off from the star completely.</li>
+        <li>Bump into a marble and you hop over it, or slip around its side if the hop is blocked.</li>
+        <li>First marble onto the gold star wins.</li>
+      </ol>
+      <p class="note"><kbd>F</kbd> fence mode · <kbd>Arrows</kbd> move · <kbd>U</kbd> undo · <kbd>Esc</kbd> cancel</p>
+    </div>
+  </aside>
+</div>
+<script>
+{
+const N=11,G=5,C=60,W=N*C,NS='http://www.w3.org/2000/svg';
+const P=[{name:'Red',c:'#ff5d5d',d:'#a91f2a'},{name:'Yellow',c:'#ffd84a',d:'#b98300'},{name:'Blue',c:'#4fa8ff',d:'#1856a8'},{name:'Purple',c:'#bb82ff',d:'#5f2aa8'}];
+const START=[[0,0],[N-1,0],[N-1,N-1],[0,N-1]];
+const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
+const $=id=>document.getElementById(id);
+const svg=$('board');
+let seats=['you','bot','bot','bot'];
+try{const s=JSON.parse(localStorage.getItem('fence-race-seats'));if(Array.isArray(s)&&s.length===4&&s.every(v=>['you','bot','off'].includes(v)))seats=s}catch(e){}
+let S,hist=[],mode='move',preview=null,timer=null,ptype='mouse';
+
+const key=(x,y)=>x+','+y;
+const inB=(x,y)=>x>=0&&y>=0&&x<N&&y<N;
+const clone=s=>JSON.parse(JSON.stringify(s));
+function blocked(s,x,y,dx,dy){
+  if(dx===-1)return blocked(s,x-1,y,1,0);
+  if(dy===-1)return blocked(s,x,y-1,0,1);
+  if(dx===1)return key(x+1,y)in s.v||key(x+1,y+1)in s.v;
+  return key(x,y+1)in s.h||key(x+1,y+1)in s.h;
+}
+function distMap(s){
+  const d=new Array(N*N).fill(Infinity),q=[[G,G]];d[G*N+G]=0;
+  for(let k=0;k<q.length;k++){const[x,y]=q[k];for(const[dx,dy]of DIRS){const nx=x+dx,ny=y+dy,j=ny*N+nx;if(inB(nx,ny)&&d[j]===Infinity&&!blocked(s,x,y,dx,dy)){d[j]=d[y*N+x]+1;q.push([nx,ny])}}}
+  return d;
+}
+const at=(s,x,y)=>s.pl.findIndex(p=>p.on&&p.x===x&&p.y===y);
+function moves(s,i){
+  const p=s.pl[i],out=[],add=(x,y)=>{if(!out.some(m=>m[0]===x&&m[1]===y))out.push([x,y])};
+  for(const[dx,dy]of DIRS){
+    const nx=p.x+dx,ny=p.y+dy;
+    if(!inB(nx,ny)||blocked(s,p.x,p.y,dx,dy))continue;
+    if(at(s,nx,ny)<0){add(nx,ny);continue}
+    const jx=nx+dx,jy=ny+dy;
+    if(inB(jx,jy)&&!blocked(s,nx,ny,dx,dy)&&at(s,jx,jy)<0){add(jx,jy);continue}
+    for(const[sx,sy]of dx?[[0,1],[0,-1]]:[[1,0],[-1,0]]){const ex=nx+sx,ey=ny+sy;if(inB(ex,ey)&&!blocked(s,nx,ny,sx,sy)&&at(s,ex,ey)<0)add(ex,ey)}
+  }
+  return out;
+}
+function canFence(s,o,x,y){
+  if(x<1||y<1||x>N-1||y>N-1)return false;
+  const k=key(x,y);
+  if(k in s.h||k in s.v)return false;
+  if(o==='h'?(key(x-1,y)in s.h||key(x+1,y)in s.h):(key(x,y-1)in s.v||key(x,y+1)in s.v))return false;
+  s[o][k]=-1;const d=distMap(s);delete s[o][k];
+  return s.pl.every(p=>!p.on||d[p.y*N+p.x]<Infinity);
+}
+function anyFence(s){for(const o of'hv')for(let x=1;x<N;x++)for(let y=1;y<N;y++)if(canFence(s,o,x,y))return true;return false}
+const human=()=>S&&S.win<0&&S.pl[S.turn].seat==='you';
+const nHumans=()=>S.pl.filter(p=>p.on&&p.seat==='you').length;
+const label=i=>{const p=S.pl[i];return p.seat==='you'?(nHumans()>1?P[i].name:'You'):P[i].name+' bot'};
+
+function newGame(){
+  clearTimeout(timer);
+  const n=seats.filter(s=>s!=='off').length,f=n===2?10:n===3?8:6;
+  S={pl:seats.map((s,i)=>({x:START[i][0],y:START[i][1],f,seat:s,on:s!=='off'})),h:{},v:{},turn:seats.findIndex(s=>s!=='off'),win:-1,last:null,note:''};
+  hist=[];mode='move';preview=null;render();schedule();
+}
+function nextTurn(t){do t=(t+1)%4;while(!S.pl[t].on);return t}
+function act(a){
+  hist.push(clone(S));
+  const p=S.pl[S.turn];S.note='';
+  if(a.t==='m'){p.x=a.x;p.y=a.y;S.last=null;if(a.x===G&&a.y===G)S.win=S.turn}
+  else if(a.t==='f'){S[a.o][key(a.x,a.y)]=S.turn;p.f--;S.last=a.o+key(a.x,a.y)}
+  else S.note=label(S.turn)+' had no move and passed.';
+  if(S.win<0)S.turn=nextTurn(S.turn);
+  mode='move';preview=null;render();schedule();
+}
+function schedule(){
+  clearTimeout(timer);
+  if(S.win>=0)return;
+  const p=S.pl[S.turn];
+  if(p.seat==='bot')timer=setTimeout(()=>act(bot(S,S.turn)),560);
+  else if(!moves(S,S.turn).length&&!(p.f&&anyFence(S)))timer=setTimeout(()=>act({t:'pass'}),1100);
+}
+function bot(s,i){
+  const me=s.pl[i],d=distMap(s),my=d[me.y*N+me.x],mv=moves(s,i);
+  if(mv.some(m=>m[0]===G&&m[1]===G))return{t:'m',x:G,y:G};
+  const opp=[0,1,2,3].filter(j=>j!==i&&s.pl[j].on),od=opp.map(j=>d[s.pl[j].y*N+s.pl[j].x]),threat=Math.min(...od);
+  if(me.f>0&&(threat<my||threat<=3||!mv.length)){
+    let best=null,bs=-1e9;
+    for(const o of'hv')for(let x=1;x<N;x++)for(let y=1;y<N;y++){
+      if(!canFence(s,o,x,y))continue;
+      const k=key(x,y);s[o][k]=i;const nd=distMap(s);delete s[o][k];
+      let sc=Math.random()*.3-1.1*(nd[me.y*N+me.x]-my);
+      opp.forEach((j,n)=>{sc+=(nd[s.pl[j].y*N+s.pl[j].x]-od[n])*(od[n]===threat?1:.35)});
+      if(sc>bs){bs=sc;best={t:'f',o,x,y}}
+    }
+    const need=!mv.length?-1e9:threat<=2?.5:threat<my?1:2;
+    if(best&&bs>=need)return best;
+  }
+  if(!mv.length)return{t:'pass'};
+  let bm=mv[0],bd=Infinity;
+  for(const m of mv){const v=d[m[1]*N+m[0]]+Math.random()*.5;if(v<bd){bd=v;bm=m}}
+  return{t:'m',x:bm[0],y:bm[1]};
+}
+
+/* ---------- drawing ---------- */
+const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+function star(cx,cy,R,r){let s='';for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r:R;s+=(k?'L':'M')+(cx+rr*Math.cos(a)).toFixed(1)+' '+(cy+rr*Math.sin(a)).toFixed(1)}return s+'Z'}
+const tint=(c,a)=>c+Math.round(a*255).toString(16).padStart(2,'0');
+let gHints,gFences,gGhost,dots=[];
+function build(){
+  svg.innerHTML=`<defs>${P.map((p,i)=>`<radialGradient id="g${i}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" stop-color="${p.c}"/><stop offset="1" stop-color="${p.d}"/></radialGradient>`).join('')}
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe17a"/><stop offset="1" stop-color="#f0a514"/></linearGradient></defs>`;
+  const cells=el('g',{});
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const goal=x===G&&y===G,si=START.findIndex(s=>s[0]===x&&s[1]===y);
+    cells.appendChild(el('rect',{x:x*C+4,y:y*C+4,width:C-8,height:C-8,rx:10,fill:goal?'url(#gold)':si>=0?tint(P[si].c,.28):'var(--cell)'}));
+  }
+  cells.appendChild(el('path',{d:star(G*C+C/2,G*C+C/2+1,19,8),fill:'#9a5d00',opacity:.85}));
+  svg.appendChild(cells);
+  gHints=el('g',{});gFences=el('g',{});gGhost=el('g',{});
+  svg.append(gHints,gFences,gGhost);
+  dots=P.map((p,i)=>{
+    const g=el('g',{class:'dot'});
+    g.innerHTML=`<ellipse cx="2" cy="15" rx="17" ry="6" fill="#000" opacity=".35"/><circle class="ring" r="25" stroke="${p.c}"/><circle r="19" fill="url(#g${i})"/><ellipse cx="-7" cy="-9" rx="6" ry="3.5" fill="#fff" opacity=".7" transform="rotate(-35 -7 -9)"/>`;
+    svg.appendChild(g);return g;
+  });
+}
+function fenceRect(o,x,y,cls){
+  return o==='h'?el('rect',{x:(x-1)*C+3,y:y*C-6,width:2*C-6,height:12,rx:6,class:cls||''}):el('rect',{x:x*C-6,y:(y-1)*C+3,width:12,height:2*C-6,rx:6,class:cls||''});
+}
+function drawGhost(){
+  gGhost.innerHTML='';$('place').hidden=!(preview&&ptype!=='mouse');
+  if(!preview||!human()||mode!=='fence')return;
+  const ok=canFence(S,preview.o,preview.x,preview.y),r=fenceRect(preview.o,preview.x,preview.y);
+  r.setAttribute('fill',ok?P[S.turn].c:'none');r.setAttribute('opacity',ok?.55:1);
+  if(!ok){r.setAttribute('stroke','#fff');r.setAttribute('stroke-dasharray','6 5');r.setAttribute('stroke-width',2)}
+  gGhost.appendChild(r);$('place').disabled=!ok;
+}
+function render(){
+  const d=distMap(S),cur=S.turn,hm=human();
+  S.pl.forEach((p,i)=>{dots[i].style.display=p.on?'':'none';dots[i].style.transform=`translate(${p.x*C+C/2}px,${p.y*C+C/2}px)`;dots[i].classList.toggle('cur',i===cur&&S.win<0)});
+  gFences.innerHTML='';
+  for(const o of'hv')for(const k in S[o]){
+    const[x,y]=k.split(',').map(Number),r=fenceRect(o,x,y,S.last===o+k?'pop':'');
+    r.setAttribute('fill',P[S[o][k]].c);r.setAttribute('stroke','rgba(0,0,0,.35)');r.setAttribute('stroke-width',1.5);
+    gFences.appendChild(r);
+  }
+  gHints.innerHTML='';
+  if(hm&&mode==='move')for(const[x,y]of moves(S,cur)){
+    const h=el('circle',{cx:x*C+C/2,cy:y*C+C/2,r:12,fill:P[cur].c,class:'hint',opacity:.9});gHints.appendChild(h);
+  }
+  svg.style.cursor=hm?(mode==='fence'?'crosshair':'pointer'):'default';
+  drawGhost();
+  // players panel
+  $('players').innerHTML=S.pl.map((p,i)=>{
+    const steps=d[p.y*N+p.x];
+    const start=seats.filter(s=>s!=='off').length,max=start===2?10:start===3?8:6;
+    return `<div class="pl${i===cur&&S.win<0?' cur':''}${p.on?'':' off'}" style="--pc:${P[i].c}"><span class="sw"></span><b>${p.on?label(i):P[i].name+' · off'}</b><span class="st">${p.on?(steps===0?'Home!':steps+' step'+(steps===1?'':'s')):''}</span>${p.on?`<span class="fn" title="${p.f} fences left">${Array.from({length:max},(_,k)=>`<i class="${k<p.f?'':'used'}"></i>`).join('')}</span>`:''}</div>`;
+  }).join('');
+  // status
+  const st=$('status');st.style.setProperty('--pc',P[cur].c);
+  const p=S.pl[cur];
+  if(S.win>=0)st.innerHTML=`${label(S.win)} ${S.pl[S.win].seat==='you'&&nHumans()===1?'reach':'reaches'} the star!<small>Start a new game or undo to try again.</small>`;
+  else if(hm){
+    const mv=moves(S,cur).length;
+    const who=nHumans()>1?P[cur].name+', your turn':'Your turn';
+    st.innerHTML=`${who}${mode==='fence'?' — placing a fence':''}<small>${S.note?S.note+' ':''}${mode==='fence'?(ptype==='mouse'?'Point at a groove between squares and click to drop a fence.':'Tap a groove to preview a fence, then tap it again or press Place fence.'):!mv?'You are boxed in — place a fence.':`Tap a glowing square to move, or switch to Fence (${p.f} left).`}</small>`;
+  }else st.innerHTML=`${label(cur)} is thinking…<small>${S.note||'Watch where it goes.'}</small>`;
+  $('mMove').setAttribute('aria-pressed',mode==='move');$('mFence').setAttribute('aria-pressed',mode==='fence');
+  $('mFence').textContent=`Fence (${p.on?p.f:0})`;
+  $('mMove').disabled=!hm;$('mFence').disabled=!hm||!p.f;
+  $('undo').disabled=!hist.some(s=>s.pl[s.turn].seat==='you');
+  const w=$('win');w.classList.toggle('show',S.win>=0);
+  if(S.win>=0){w.style.setProperty('--pc',P[S.win].d);$('winT').textContent=label(S.win)+(S.pl[S.win].seat==='you'&&nHumans()===1?' win!':' wins!');
+    $('winP').textContent=S.pl[S.win].seat==='you'?'Straight to the star.':'They found the gap first.'}
+  // seats
+  $('seats').innerHTML=seats.map((s,i)=>`<div class="seat" style="--pc:${P[i].c}"><span class="sw"></span><span>${P[i].name}</span><div class="seg">${['you','bot','off'].map(v=>`<button class="btn" data-seat="${i}" data-v="${v}" aria-pressed="${s===v}">${v==='you'?'You':v==='bot'?'Bot':'Off'}</button>`).join('')}</div></div>`).join('');
+}
+
+/* ---------- input ---------- */
+function pt(e){const r=svg.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*W/r.height]}
+function nearFence(px,py){
+  const x=Math.min(N-1,Math.max(1,Math.round(px/C))),y=Math.min(N-1,Math.max(1,Math.round(py/C)));
+  return{o:Math.abs(px-x*C)>Math.abs(py-y*C)?'h':'v',x,y};
+}
+const same=(a,b)=>a&&b&&a.o===b.o&&a.x===b.x&&a.y===b.y;
+function tryFence(f){
+  if(canFence(S,f.o,f.x,f.y))act({t:'f',...f});
+  else{S.note='A fence can\'t go there.';render()}
+}
+function setMode(m){if(!human())return;if(m==='fence'&&!S.pl[S.turn].f)return;mode=m;preview=null;S.note='';render()}
+svg.addEventListener('pointerdown',e=>{ptype=e.pointerType||'mouse'});
+svg.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||!human()||mode!=='fence')return;
+  ptype='mouse';const f=nearFence(...pt(e));if(!same(f,preview)){preview=f;drawGhost()}
+});
+svg.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&mode==='fence'){preview=null;drawGhost()}});
+svg.addEventListener('click',e=>{
+  if(!human())return;
+  const[px,py]=pt(e);
+  if(mode==='move'){
+    const x=Math.floor(px/C),y=Math.floor(py/C);
+    if(moves(S,S.turn).some(m=>m[0]===x&&m[1]===y))act({t:'m',x,y});
+    return;
+  }
+  const f=nearFence(px,py);
+  if(ptype==='mouse'||same(f,preview))tryFence(f);
+  else{preview=f;S.note='';render()}
+});
+$('place').onclick=()=>{if(preview&&human())tryFence(preview)};
+$('mMove').onclick=()=>setMode('move');
+$('mFence').onclick=()=>setMode('fence');
+function undo(){
+  let i=hist.length-1;while(i>=0&&hist[i].pl[hist[i].turn].seat!=='you')i--;
+  if(i<0)return;clearTimeout(timer);S=hist[i];hist.length=i;S.last=null;S.note='';mode='move';preview=null;render();schedule();
+}
+$('undo').onclick=undo;
+$('newg').onclick=newGame;$('again').onclick=newGame;
+$('seats').addEventListener('click',e=>{
+  const b=e.target.closest('[data-seat]');if(!b)return;
+  const next=seats.slice();next[+b.dataset.seat]=b.dataset.v;
+  if(next.filter(s=>s!=='off').length<2){S.note='At least two seats need to play.';render();return}
+  seats=next;try{localStorage.setItem('fence-race-seats',JSON.stringify(seats))}catch(err){}
+  newGame();
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('input,textarea'))return;
+  const k=e.key.toLowerCase();
+  if(k==='u'||(k==='z'&&(e.ctrlKey||e.metaKey))){e.preventDefault();undo();return}
+  if(!human())return;
+  if(k==='f'){setMode(mode==='fence'?'move':'fence');return}
+  if(k==='escape'){setMode('move');return}
+  const dir={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0]}[k];
+  if(dir&&mode==='move'){
+    e.preventDefault();const p=S.pl[S.turn];
+    const m=moves(S,S.turn).filter(m=>Math.sign(m[0]-p.x)===dir[0]&&Math.sign(m[1]-p.y)===dir[1]);
+    if(m.length)act({t:'m',x:m[0][0],y:m[0][1]});
+  }
+});
+build();newGame();
+}
+</script>
+</body>
+</html>
