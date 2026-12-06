@@ -59,15 +59,30 @@ h2{margin:0 0 10px;font-size:20px;font-weight:600}
 .fn{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:3px}
 .fn i{width:14px;height:6px;border-radius:3px;background:var(--pc)}
 .fn i.used{background:rgba(255,255,255,.14)}
-.seat{display:grid;grid-template-columns:22px 70px minmax(0,1fr);align-items:center;gap:10px;margin:6px 0}
-.seat .seg{flex:none;padding:3px}
-.seat .btn{min-height:38px;padding:0 6px;font-size:14px}
 .note{color:var(--mute);font-size:14px;margin:8px 0 0}
 ol{margin:0;padding-left:20px}ol li{margin:4px 0}
 kbd{font:600 13px Nunito,sans-serif;background:rgba(255,255,255,.14);border-radius:5px;padding:1px 6px}
 .win{position:absolute;inset:0;display:none;place-items:center;border-radius:24px;background:rgba(6,24,17,.62);backdrop-filter:blur(2px)}
 .win.show{display:grid}
-.win div{text-align:center;background:#fffdf6;color:#1c2b24;padding:24px 30px;border-radius:20px;box-shadow:0 20px 40px #0008;max-width:86%}
+.win>div{text-align:center;background:#fffdf6;color:#1c2b24;padding:24px 30px;border-radius:20px;box-shadow:0 20px 40px #0008;max-width:86%}
+.win{overflow:auto;padding:10px}
+#menu{position:fixed;z-index:20;border-radius:0;padding:16px}
+#menu>div{width:min(420px,100%);max-width:100%}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}
+.mode{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px;padding:10px 6px;border:2px solid #d5e2da;border-radius:14px;background:#f1f6f2;color:#1c2b24;cursor:pointer;font:600 14px Nunito,sans-serif}
+.mode b{font:600 19px Fredoka,sans-serif}
+.mode span{color:#55695e;font-weight:600;font-size:13px}
+.mode[aria-pressed=true]{border-color:#1c5a43;background:#dff0e6;box-shadow:0 0 0 2px #1c5a43 inset}
+.mode:focus-visible,.opts button:focus-visible{outline:3px solid #f0a514;outline-offset:2px}
+.mrb{display:flex;gap:3px;margin-bottom:2px}.mrb i{width:13px;height:13px;border-radius:50%;box-shadow:inset -2px -2px 3px #0004}
+.opp{margin:0 0 14px}.opp p{margin:0 0 6px;font-weight:700}
+.opts{display:flex;gap:6px;justify-content:center}
+.opts button{flex:1;min-height:44px;border:0;border-radius:11px;background:#e6efe9;color:#1c2b24;font:600 15px Fredoka,sans-serif;cursor:pointer}
+.opts button[aria-pressed=true]{background:#1c5a43;color:#fff}
+.mact{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.btn.ghost{background:#e6efe9;color:#1c2b24}
+h2 .sub{font:600 14px Nunito,sans-serif;color:var(--mute);margin-left:6px}
+@media(max-width:480px){.win>div{padding:16px 14px}#menu h2{font-size:24px}.mode{padding:7px 4px}.mode b{font-size:17px}}
 .win h2{font-size:clamp(26px,4vw,36px);margin:0 0 6px;color:var(--pc)}
 .win p{margin:0 0 16px}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.frame,.bar{width:100%}}
@@ -83,7 +98,13 @@ kbd{font:600 13px Nunito,sans-serif;background:rgba(255,255,255,.14);border-radi
   <section class="main">
     <div class="frame" id="frame">
       <div class="felt"><svg id="board" viewBox="0 0 660 660" role="img" aria-label="Game board"></svg></div>
-      <div class="win" id="win"><div><h2 id="winT"></h2><p id="winP"></p><button class="btn go" id="again">Play again</button></div></div>
+      <div class="win" id="win"><div><h2 id="winT"></h2><p id="winP"></p><div class="mact"><button class="btn go" id="again">Play again</button><button class="btn ghost" id="change">Change mode</button></div></div></div>
+      <div class="win" id="menu"><div>
+        <h2 style="color:#1c5a43">Choose a game</h2>
+        <div class="modes" id="modes"></div>
+        <div class="opp" id="opp"><p>Computer opponents</p><div class="opts" id="opts"></div></div>
+        <div class="mact"><button class="btn go" id="start">Start game</button><button class="btn ghost" id="back">Back to game</button></div>
+      </div></div>
     </div>
     <div class="bar">
       <div class="status" id="status"></div>
@@ -99,8 +120,7 @@ kbd{font:600 13px Nunito,sans-serif;background:rgba(255,255,255,.14);border-radi
     </div>
   </section>
   <aside>
-    <div class="card"><h2>Players</h2><div id="players"></div></div>
-    <div class="card"><h2>Seats</h2><div id="seats"></div><p class="note">Changing a seat starts a new game. Several “You” seats play pass-and-play on one device.</p></div>
+    <div class="card"><h2>Players<span class="sub" id="modeT"></span></h2><div id="players"></div></div>
     <div class="card"><h2>How to play</h2>
       <ol>
         <li>On your turn, either move one square or place one fence.</li>
@@ -120,8 +140,10 @@ const START=[[0,0],[N-1,0],[N-1,N-1],[0,N-1]];
 const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
 const $=id=>document.getElementById(id);
 const svg=$('board');
-let seats=['you','bot','bot','bot'];
-try{const s=JSON.parse(localStorage.getItem('fence-race-seats'));if(Array.isArray(s)&&s.length===4&&s.every(v=>['you','bot','off'].includes(v)))seats=s}catch(e){}
+let game={h:1,b:3},pick=null,menuOpen=false,seats;
+try{const m=JSON.parse(localStorage.getItem('fence-race-mode'));if(m&&m.h>=1&&m.h<=4&&m.b>=0&&m.b<=3&&m.h+m.b>=2&&m.h+m.b<=4&&(m.h===1||m.b===0))game={h:m.h,b:m.b}}catch(e){}
+function seatsFor(g){const n=g.h+g.b,idx=n===2?[0,2]:n===3?[0,1,2]:[0,1,2,3],s=['off','off','off','off'];idx.forEach((c,k)=>s[c]=k<g.h?'you':'bot');return s}
+const modeText=g=>g.h===1?`1 player · vs ${g.b} bot${g.b>1?'s':''}`:`${g.h} players · pass and play`;
 let S,hist=[],mode='move',preview=null,timer=null,ptype='mouse';
 
 const key=(x,y)=>x+','+y;
@@ -160,12 +182,12 @@ function canFence(s,o,x,y){
   return s.pl.every(p=>!p.on||d[p.y*N+p.x]<Infinity);
 }
 function anyFence(s){for(const o of'hv')for(let x=1;x<N;x++)for(let y=1;y<N;y++)if(canFence(s,o,x,y))return true;return false}
-const human=()=>S&&S.win<0&&S.pl[S.turn].seat==='you';
+const human=()=>!menuOpen&&S&&S.win<0&&S.pl[S.turn].seat==='you';
 const nHumans=()=>S.pl.filter(p=>p.on&&p.seat==='you').length;
 const label=i=>{const p=S.pl[i];return p.seat==='you'?(nHumans()>1?P[i].name:'You'):P[i].name+' bot'};
 
 function newGame(){
-  clearTimeout(timer);
+  clearTimeout(timer);menuOpen=false;$('menu').classList.remove('show');seats=seatsFor(game);
   const n=seats.filter(s=>s!=='off').length,f=n===2?10:n===3?8:6;
   S={pl:seats.map((s,i)=>({x:START[i][0],y:START[i][1],f,seat:s,on:s!=='off'})),h:{},v:{},turn:seats.findIndex(s=>s!=='off'),win:-1,last:null,note:''};
   hist=[];mode='move';preview=null;render();schedule();
@@ -182,7 +204,7 @@ function act(a){
 }
 function schedule(){
   clearTimeout(timer);
-  if(S.win>=0)return;
+  if(S.win>=0||menuOpen)return;
   const p=S.pl[S.turn];
   if(p.seat==='bot')timer=setTimeout(()=>act(bot(S,S.turn)),560);
   else if(!moves(S,S.turn).length&&!(p.f&&anyFence(S)))timer=setTimeout(()=>act({t:'pass'}),1100);
@@ -267,7 +289,8 @@ function render(){
   // status
   const st=$('status');st.style.setProperty('--pc',P[cur].c);
   const p=S.pl[cur];
-  if(S.win>=0)st.innerHTML=`${label(S.win)} ${S.pl[S.win].seat==='you'&&nHumans()===1?'reach':'reaches'} the star!<small>Start a new game or undo to try again.</small>`;
+  if(menuOpen)st.innerHTML=`Choose a game<small>Pick 1 player against the computer, or 2–4 players on one device.</small>`;
+  else if(S.win>=0)st.innerHTML=`${label(S.win)} ${S.pl[S.win].seat==='you'&&nHumans()===1?'reach':'reaches'} the star!<small>Start a new game or undo to try again.</small>`;
   else if(hm){
     const mv=moves(S,cur).length;
     const who=nHumans()>1?P[cur].name+', your turn':'Your turn';
@@ -277,11 +300,10 @@ function render(){
   $('mFence').textContent=`Fence (${p.on?p.f:0})`;
   $('mMove').disabled=!hm;$('mFence').disabled=!hm||!p.f;
   $('undo').disabled=!hist.some(s=>s.pl[s.turn].seat==='you');
-  const w=$('win');w.classList.toggle('show',S.win>=0);
+  const w=$('win');w.classList.toggle('show',S.win>=0&&!menuOpen);
   if(S.win>=0){w.style.setProperty('--pc',P[S.win].d);$('winT').textContent=label(S.win)+(S.pl[S.win].seat==='you'&&nHumans()===1?' win!':' wins!');
     $('winP').textContent=S.pl[S.win].seat==='you'?'Straight to the star.':'They found the gap first.'}
-  // seats
-  $('seats').innerHTML=seats.map((s,i)=>`<div class="seat" style="--pc:${P[i].c}"><span class="sw"></span><span>${P[i].name}</span><div class="seg">${['you','bot','off'].map(v=>`<button class="btn" data-seat="${i}" data-v="${v}" aria-pressed="${s===v}">${v==='you'?'You':v==='bot'?'Bot':'Off'}</button>`).join('')}</div></div>`).join('');
+  $('modeT').textContent=modeText(game);
 }
 
 /* ---------- input ---------- */
@@ -322,17 +344,28 @@ function undo(){
   if(i<0)return;clearTimeout(timer);S=hist[i];hist.length=i;S.last=null;S.note='';mode='move';preview=null;render();schedule();
 }
 $('undo').onclick=undo;
-$('newg').onclick=newGame;$('again').onclick=newGame;
-$('seats').addEventListener('click',e=>{
-  const b=e.target.closest('[data-seat]');if(!b)return;
-  const next=seats.slice();next[+b.dataset.seat]=b.dataset.v;
-  if(next.filter(s=>s!=='off').length<2){S.note='At least two seats need to play.';render();return}
-  seats=next;try{localStorage.setItem('fence-race-seats',JSON.stringify(seats))}catch(err){}
-  newGame();
-});
+$('newg').onclick=openMenu;$('again').onclick=newGame;
+/* ---------- mode menu ---------- */
+const MODES=[{h:1,t:'1 Player',s:'vs computer'},{h:2,t:'2 Players',s:'pass and play'},{h:3,t:'3 Players',s:'pass and play'},{h:4,t:'4 Players',s:'pass and play'}];
+function renderMenu(){
+
+  $('modes').innerHTML=MODES.map(m=>{const ms=seatsFor(m.h===1?{h:1,b:pick.h===1?pick.b:1}:{h:m.h,b:0});
+    return `<button class="mode" data-h="${m.h}" aria-pressed="${pick.h===m.h}"><span class="mrb">${ms.map((v,i)=>v==='you'?`<i style="background:${P[i].c}"></i>`:'').join('')}</span><b>${m.t}</b><span>${m.s}</span></button>`}).join('');
+  $('opp').hidden=pick.h!==1;
+  $('opts').innerHTML=[1,2,3].map(n=>`<button data-b="${n}" aria-pressed="${pick.b===n}">${n} bot${n>1?'s':''}</button>`).join('');
+  $('back').hidden=!(S&&S.win<0&&hist.length);
+}
+function openMenu(){clearTimeout(timer);menuOpen=true;pick={...game};renderMenu();$('menu').classList.add('show');render();$('start').focus({preventScroll:true})}
+function closeMenu(){menuOpen=false;$('menu').classList.remove('show');render();schedule()}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const h=+b.dataset.h;pick=h===1?{h:1,b:pick.h===1?pick.b:game.h===1?game.b:3}:{h,b:0};renderMenu()});
+$('opts').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;pick.b=+b.dataset.b;renderMenu()});
+$('start').onclick=()=>{game={...pick};try{localStorage.setItem('fence-race-mode',JSON.stringify(game))}catch(err){}newGame()};
+$('back').onclick=closeMenu;
+$('change').onclick=openMenu;
 document.addEventListener('keydown',e=>{
   if(e.target.closest&&e.target.closest('input,textarea'))return;
   const k=e.key.toLowerCase();
+  if(menuOpen){if(k==='escape'&&!$('back').hidden)closeMenu();return}
   if(k==='u'||(k==='z'&&(e.ctrlKey||e.metaKey))){e.preventDefault();undo();return}
   if(!human())return;
   if(k==='f'){setMode(mode==='fence'?'move':'fence');return}
@@ -344,7 +377,7 @@ document.addEventListener('keydown',e=>{
     if(m.length)act({t:'m',x:m[0][0],y:m[0][1]});
   }
 });
-build();newGame();
+build();newGame();openMenu();
 }
 </script>
 </body>
