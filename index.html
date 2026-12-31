@@ -208,7 +208,7 @@ function canFence(s,o,x,y){
 function anyFence(s){for(const o of'hv')for(let x=1;x<N;x++)for(let y=1;y<N;y++)if(canFence(s,o,x,y))return true;return false}
 const human=()=>!menuOpen&&S&&S.win<0&&(S.pl[S.turn].seat==='you'||(S.pl[S.turn].seat==='net'&&S.turn===net.me&&net.live));
 const nHumans=()=>S.pl.filter(p=>p.on&&p.seat==='you').length;
-const label=i=>{const p=S.pl[i];if(p.seat==='net')return i===net.me?'You':'Friend';if(p.seat==='puzzle')return P[i].name;return p.seat==='you'?(nHumans()>1?P[i].name:'You'):P[i].name+' bot'};
+const label=i=>{const p=S.pl[i];if(p.seat==='net')return i===net.me?'You':'Friend';if(p.seat==='puzzle')return P[i].name;return p.seat==='you'?(nHumans()>1?P[i].name:'You'):P[i].name};
 
 function newGame(){
   clearTimeout(timer);showGame();$('wait').classList.remove('show');
@@ -460,7 +460,7 @@ $('again').onclick=()=>{if(game.kind==='puzzle'&&S.win>=0&&game.p<2)game.p++;if(
 $('home').onclick=()=>{leaveRoom();openMenu()};
 /* ---------- home screen ---------- */
 const plural=(n,w)=>n+' '+w+(n>1?'s':'');
-const modeText=g=>g.kind==='solo'?'vs '+plural(g.b,'bot'):g.kind==='multi'?g.h+' players':g.kind==='room'?'Room '+net.code:'Puzzle · '+PZ[g.p].n;
+const modeText=g=>g.kind==='solo'?'vs '+plural(g.b,'opponent'):g.kind==='multi'?g.h+' players':g.kind==='room'?'Room '+net.code:'Puzzle · '+PZ[g.p].n;
 /* a small, static picture of each kind of board */
 function thumb(n,pz){
   const two=n===2,M=two?9:11,c=60,Gm=(M-1)/2,act=pz?[2]:n===2?[0,2]:n===3?[0,1,2]:[0,1,2,3];
@@ -485,7 +485,7 @@ const seg=(key,opts,val)=>`<span class="opts" role="group">${opts.map(([v,t])=>`
 function renderMenu(){
   const g=pick,sv=solvedList(),goal=n=>n===2?'reach the far side':'race to the star';
   const cards=[
-    {k:'solo',t:'Single player',img:thumb(g.b+1),sub:`You vs ${plural(g.b,'bot')} · ${goal(g.b+1)}`,ctl:seg('b',[[1,'1 bot'],[2,'2 bots'],[3,'3 bots']],g.b)},
+    {k:'solo',t:'Single player',img:thumb(g.b+1),sub:`You vs ${plural(g.b,'opponent')} · ${goal(g.b+1)}`,ctl:seg('b',[[1,'vs 1'],[2,'vs 2'],[3,'vs 3']],g.b)},
     {k:'multi',t:'Multiplayer',img:thumb(g.h),sub:`${g.h} players on one device · ${goal(g.h)}`,ctl:seg('h',[[2,'2'],[3,'3'],[4,'4']],g.h)},
     {k:'room',t:'Room',img:thumb(2),sub:!net.ready?'Connecting…':net.room?'Play a friend online with a room code':'Opens when this game is played on Claude',
       ctl:net.room?seg('rm',[['create','Create'],['join','Join']],g.rm)+(g.rm==='join'?`<input id="codeIn" inputmode="text" autocomplete="off" maxlength="4" placeholder="CODE" aria-label="Room code">`:''):''},
