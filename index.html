@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fence Race</title>
+<meta name="claude:search" content="Fence Race is a board game where marbles race across a grid while players place fences to block each other, similar to Quoridor or Blockade. Play against computer opponents, pass one phone between 2 to 4 players, play a friend online with a room code, or solve daily fence puzzles. Clean white design with glossy coloured marbles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -102,6 +103,7 @@ h2{margin:0 0 10px;font-size:19px;font-weight:600;letter-spacing:-.01em}
 .chip small i{width:10px;height:4px;border-radius:2px;background:var(--pc)}
 .toast{position:absolute;left:50%;bottom:20px;z-index:5;transform:translate(-50%,6px);max-width:90%;padding:8px 14px;border-radius:999px;background:var(--ink);color:#fff;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.fixed{position:fixed;bottom:110px;z-index:30}
 @media(max-width:600px){.tray{flex:1 1 100%;margin:0;justify-content:center}.piece{flex:1;max-width:124px;height:64px}.cnt{flex:0 0 64px}.ctrl>.btn{flex:1}}
 @media(max-width:480px){.win>div{padding:18px 14px}}
 @media(prefers-reduced-motion:reduce){.dot,.pop,.hint,.dot.cur .ring{transition:none;animation:none}}
@@ -379,7 +381,7 @@ function render(){
 }
 
 let tt=null;
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1800)}
+function toast(m){const t=$('toast');t.classList.toggle('fixed',menuOpen);(menuOpen?document.body:$('frame')).appendChild(t);t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1800)}
 
 /* ---------- input ---------- */
 const flipped=()=>game.kind==='room'&&net.me===2;
@@ -487,13 +489,13 @@ function renderMenu(){
   const cards=[
     {k:'solo',t:'Single player',img:thumb(g.b+1),sub:`You vs ${plural(g.b,'opponent')} · ${goal(g.b+1)}`,ctl:seg('b',[[1,'vs 1'],[2,'vs 2'],[3,'vs 3']],g.b)},
     {k:'multi',t:'Multiplayer',img:thumb(g.h),sub:`${g.h} players on one device · ${goal(g.h)}`,ctl:seg('h',[[2,'2'],[3,'3'],[4,'4']],g.h)},
-    {k:'room',t:'Room',img:thumb(2),sub:!net.ready?'Connecting…':net.room?'Play a friend online with a room code':'Opens when this game is played on Claude',
-      ctl:net.room?seg('rm',[['create','Create'],['join','Join']],g.rm)+(g.rm==='join'?`<input id="codeIn" inputmode="text" autocomplete="off" maxlength="4" placeholder="CODE" aria-label="Room code">`:''):''},
+    {k:'room',t:'Room',img:thumb(2),sub:!net.ready?'Connecting…':'Play a friend anywhere online with a room code',
+      ctl:net.ready?seg('rm',[['create','Create'],['join','Join']],g.rm)+(g.rm==='join'?`<input id="codeIn" inputmode="text" autocomplete="off" maxlength="4" placeholder="CODE" aria-label="Room code">`:''):''},
     {k:'puzzle',t:'Puzzle',img:thumb(2,true),sub:`Daily puzzles · ${sv.length}/3 solved`,ctl:seg('p',PZ.map((z,i)=>[i,z.n+(sv.includes(i)?' ✓':'')]),g.p)}];
   $('modes').innerHTML=cards.map(c=>`<div class="mcard" role="radio" tabindex="0" data-k="${c.k}" aria-checked="${g.kind===c.k}"><span class="thumb">${c.img}</span><span class="mtxt"><b>${c.t}</b><span>${c.sub}</span>${c.ctl}</span></div>`).join('');
   const ci=$('codeIn');if(ci){ci.value=g.code;ci.oninput=()=>{ci.value=ci.value.toUpperCase().replace(/[^A-Z0-9]/g,'');pick.code=ci.value}}
   $('start').textContent=g.kind==='room'?(g.rm==='join'?'Join room':'Create room'):'Play';
-  $('start').disabled=g.kind==='room'&&!net.room;
+  $('start').disabled=g.kind==='room'&&!net.ready;
   $('back').hidden=!(S&&S.win<0&&hist.length&&game.kind!=='room'&&!S.puzzle);
 }
 function showGame(){menuOpen=false;$('homeView').hidden=true;$('gameView').hidden=false}
@@ -519,7 +521,7 @@ $('start').onclick=()=>{
 $('back').onclick=closeMenu;
 $('change').onclick=()=>{leaveRoom();openMenu()};
 
-/* ---------- online rooms (Claude's live room: whoever has this page open) ---------- */
+/* ---------- online rooms: Claude's live room inside Claude, otherwise a direct peer-to-peer link (PeerJS) ---------- */
 const newCode=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];return c};
 (window.claude&&typeof claude.use==='function'?claude.use('room'):Promise.resolve(null)).then(r=>{net.room=r},()=>{}).finally(()=>{net.ready=true;if(menuOpen)renderMenu()});
 function waitBox(title,code,msg,canCopy){$('waitT').textContent=title;$('waitC').textContent=code;$('waitP').textContent=msg;$('copy').hidden=!canCopy;$('wait').classList.add('show')}
@@ -527,7 +529,7 @@ function startRoomGame(){game.kind='room';seats=seatsFor(game);
   const g=(S&&S.gen||0)+1;N=9;G=4;W=N*C;
   S={two:true,gen:g,seq:0,pl:[{x:G,y:N-1,gy:0,f:10,seat:'net',on:true},{x:0,y:0,gy:null,f:0,seat:'off',on:false},{x:G,y:0,gy:N-1,f:10,seat:'net',on:true},{x:0,y:0,gy:null,f:0,seat:'off',on:false}],h:{},v:{},turn:0,win:-1,last:null,note:''};
   build();hist=[];mode='move';preview=null;net.live=true;$('wait').classList.remove('show');render();netSend()}
-function netSend(){if(!net.r)return;net.r.emit('state',{S:{...S,note:''}}).catch(e=>{if(e&&e.code==='not_permitted'&&!net.warned){net.warned=true;toast('The owner needs to give you Contributor access to play in rooms.')}})}
+function netSend(){if(!net.r)return;Promise.resolve().then(()=>net.r.send({S:{...S,note:''}})).catch(e=>{if(e&&e.code==='not_permitted'&&!net.warned){net.warned=true;toast('The owner needs to give you Contributor access to play in rooms.')}})}
 /* everything heard from the room is untrusted: rebuild a clean state from it */
 function cleanState(x){
   if(!x||typeof x!=='object'||!Array.isArray(x.pl)||x.pl.length!==4)return null;
@@ -547,16 +549,18 @@ function receive(m){
   const fresh=!net.live||x.gen!==S.gen;
   S=x;N=9;G=4;W=N*C;net.live=true;$('wait').classList.remove('show');if(fresh)build();hist=[];mode='move';preview=null;render();
 }
-async function enterRoom(code,host){
-  if(!net.room){toast('Rooms are not available here.');return}
-  leaveRoom();
-  let r;try{r=await net.room.join('fr-'+code.toLowerCase())}catch(e){toast('Could not open that room. Try again.');return}
-  net.r=r;net.code=code;net.host=host;net.me=host?0:2;net.live=false;net.warned=false;
+function roomView(code,host){
+  net.code=code;net.host=host;net.me=host?0:2;net.live=false;net.warned=false;
   game={...game,kind:'room'};seats=seatsFor(game);
   S={two:true,gen:0,seq:0,pl:[{x:4,y:8,gy:0,f:10,seat:'net',on:true},{x:0,y:0,gy:null,f:0,seat:'off',on:false},{x:4,y:0,gy:8,f:10,seat:'net',on:true},{x:0,y:0,gy:null,f:0,seat:'off',on:false}],h:{},v:{},turn:0,win:-1,last:null,note:''};
   N=9;G=4;W=N*C;showGame();build();hist=[];render();
   if(host)waitBox('Room code',code,'Send this code to your friend. They open Fence Race, tap Room, then Join.',true);
-  else waitBox('Joining room',code,'Waiting for the host to start the game…',false);
+  else waitBox('Joining room',code,'Connecting to your friend…',false);
+}
+function enterRoom(code,host){leaveRoom();return net.room?enterClaudeRoom(code,host):enterPeerRoom(code,host)}
+async function enterClaudeRoom(code,host){
+  let r;try{r=await net.room.join('fr-'+code.toLowerCase())}catch(e){toast('Could not open that room. Try again.');return}
+  net.r={send:d=>r.emit('state',d),leave:()=>r.leave()};roomView(code,host);
   r.presence({role:host?'host':'guest'}).catch(()=>{});
   net.offs.push(r.on('state',m=>{if(!m.sameTab)receive(m)}));
   net.offs.push(r.onPeers(ch=>{
@@ -568,10 +572,43 @@ async function enterRoom(code,host){
   }));
   net.beat=setInterval(()=>{if(net.live)netSend()},3000);
 }
+/* PeerJS: a free public matchmaker introduces the two browsers, then moves travel directly between them */
+let peerLib=null;
+function loadPeer(){
+  if(window.Peer)return Promise.resolve();
+  return peerLib||(peerLib=new Promise((ok,no)=>{
+    const add=(src,next)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=next;document.head.appendChild(t)};
+    add('peerjs.min.js',()=>add('https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',()=>{peerLib=null;no()}));
+  }));
+}
+async function enterPeerRoom(code,host){
+  try{await loadPeer()}catch(e){toast('Online play could not load. Check your internet.');return}
+  const id='fence-race-game-'+code.toLowerCase(),opts=window.FR_PEER_OPTS||{};
+  let peer;try{peer=host?new Peer(id,opts):new Peer(opts)}catch(e){toast('Online play is not supported in this browser.');return}
+  let conn=null;
+  const link={send:d=>{if(conn&&conn.open)conn.send(d)},leave:()=>{try{peer.destroy()}catch(e){}}};
+  net.r=link;roomView(code,host);
+  const mine=()=>net.r===link;
+  const wire=c=>{conn=c;
+    c.on('data',d=>{if(mine())receive({data:d})});
+    c.on('open',()=>{if(mine()&&host){if(!net.live)startRoomGame();else netSend()}});
+    c.on('close',()=>{if(mine()&&net.live)toast('Your friend left the room.')});
+  };
+  peer.on('open',()=>{if(mine()&&!host)wire(peer.connect(id,{reliable:true,serialization:'json'}))});
+  peer.on('connection',c=>{if(!mine()||!host)return;if(conn&&conn.open){c.on('open',()=>c.close());return}wire(c)});
+  peer.on('disconnected',()=>{if(mine()&&!peer.destroyed)try{peer.reconnect()}catch(e){}});
+  peer.on('error',e=>{if(!mine())return;const t=e&&e.type;
+    if(t==='unavailable-id'&&host){enterRoom(newCode(),true);return}
+    if(t==='peer-unavailable'){leaveRoom();openMenu();toast('No room with that code. Check it and try again.');return}
+    if(!net.live){leaveRoom();openMenu();toast('Could not connect. Check your internet and try again.')}
+  });
+  if(!host)setTimeout(()=>{if(mine()&&!net.live){leaveRoom();openMenu();toast('No room with that code. Check it and try again.')}},15000);
+  net.beat=setInterval(()=>{if(net.live)netSend()},3000);
+}
 function leaveRoom(){
   if(!net.r)return;
   net.offs.forEach(f=>{try{f()}catch(e){}});net.offs=[];clearInterval(net.beat);
-  net.r.leave().catch(()=>{});net.r=null;net.live=false;net.host=false;net.me=-1;$('wait').classList.remove('show');
+  const r=net.r;net.r=null;try{Promise.resolve(r.leave()).catch(()=>{})}catch(e){}net.live=false;net.host=false;net.me=-1;$('wait').classList.remove('show');
 }
 $('leave').onclick=()=>{leaveRoom();openMenu()};
 $('copy').onclick=()=>{navigator.clipboard.writeText(net.code).then(()=>toast('Code copied'),()=>toast('Code: '+net.code))};

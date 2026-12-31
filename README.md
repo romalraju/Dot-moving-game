@@ -4,7 +4,7 @@ A browser strategy board game with four modes:
 
 - **Single player** — you against 1, 2 or 3 computer opponents
 - **Multiplayer** — 2, 3 or 4 players passing one device
-- **Room** — play a friend online with a 4-letter room code (works when the game is opened on Claude, which provides the live room)
+- **Room** — play a friend anywhere in the world with a 4-letter room code. One player taps Create and shares the code; the other taps Join and types it.
 - **Puzzle** — three daily puzzles (easy, medium, hard): use a few fences to stretch Blue's route to a target length
 
 - On your turn, either **move** your marble one square, or **place a fence** (two squares long).
@@ -15,3 +15,12 @@ A browser strategy board game with four modes:
 
 Open `index.html` in any browser — no build step. Works with mouse, touch and keyboard
 (`F` fence mode, arrows to move, `U` undo, `Esc` cancel).
+
+## How online rooms connect
+
+There is no server of our own.
+
+- **Opened on Claude:** moves travel through Claude's live room.
+- **Opened anywhere else** (for example GitHub Pages): the game uses [PeerJS](https://peerjs.com). Its free public matchmaker introduces the two browsers, and then moves go directly between them. `peerjs.min.js` (MIT licence) is included next to `index.html`.
+
+Both players need to open the same copy: two people on Claude, or two people on the website.
