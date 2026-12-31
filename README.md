@@ -2,7 +2,7 @@
 
 A browser strategy board game with four modes:
 
-- **Single player** — you against 1, 2 or 3 computer opponents
+- **Play online (quick match)** — a search screen finds 1, 2 or 3 opponents. These are computer players shown with generated, non-repeating names and countries, and they take a human-like few seconds per move
 - **Multiplayer** — 2, 3 or 4 players passing one device
 - **Room** — play a friend anywhere in the world with a 4-letter room code. One player taps Create and shares the code; the other taps Join and types it.
 - **Puzzle** — three daily puzzles (easy, medium, hard): use a few fences to stretch Blue's route to a target length
@@ -24,3 +24,7 @@ There is no server of our own.
 - **Opened anywhere else** (for example GitHub Pages): the game uses [PeerJS](https://peerjs.com). Its free public matchmaker introduces the two browsers, and then moves go directly between them. `peerjs.min.js` (MIT licence) is included next to `index.html`.
 
 Both players need to open the same copy: two people on Claude, or two people on the website.
+
+## Turn timer
+
+Every match gives each move 2 minutes (`TURN` in `index.html`). When time runs out, the game makes a step toward the goal for that player. In quick match you can resign; Undo is off there.

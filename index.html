@@ -106,7 +106,31 @@ h2{margin:0 0 10px;font-size:19px;font-weight:600;letter-spacing:-.01em}
 .toast.fixed{position:fixed;bottom:110px;z-index:30}
 @media(max-width:600px){.tray{flex:1 1 100%;margin:0;justify-content:center}.piece{flex:1;max-width:124px;height:64px}.cnt{flex:0 0 64px}.ctrl>.btn{flex:1}}
 @media(max-width:480px){.win>div{padding:18px 14px}}
-@media(prefers-reduced-motion:reduce){.dot,.pop,.hint,.dot.cur .ring{transition:none;animation:none}}
+.clock{margin-left:2px;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--ink);font:600 13px/1.5 Inter,sans-serif;font-variant-numeric:tabular-nums}
+.clock.low{background:var(--ink);color:#fff;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.55}}
+.match{max-width:520px;margin:0 auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px max(4vw,16px);text-align:center}
+.radar{position:relative;width:180px;height:180px;display:grid;place-items:center}
+.radar i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--line);animation:ping 2.4s ease-out infinite}
+.radar i:nth-child(2){animation-delay:.8s}.radar i:nth-child(3){animation-delay:1.6s}
+.radar.done i{animation:none;opacity:0}
+.radar svg{width:76px;height:76px;filter:drop-shadow(0 6px 8px rgba(17,19,24,.18))}
+@keyframes ping{0%{transform:scale(.35);opacity:1}100%{transform:scale(1);opacity:0}}
+.match h2{margin:0;font-size:clamp(28px,6vw,36px);line-height:1.05;letter-spacing:-.02em}
+.match p{margin:0;color:var(--mute);font-variant-numeric:tabular-nums}
+.slots{width:100%;display:flex;flex-direction:column;gap:10px}
+.slot{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--line);border-radius:16px;text-align:left;background:#fff}
+.slot .av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--pc);color:#fff;font:700 18px Outfit,sans-serif}
+.slot b{display:block;font:600 17px/1.2 Outfit,sans-serif}
+.slot span{color:var(--mute);font-size:14px}
+.slot.wait .av{background:var(--groove)}
+.slot.wait b{width:120px;height:14px;border-radius:7px;background:var(--groove)}
+.slot.wait span{display:block;width:70px;height:10px;margin-top:6px;border-radius:5px;background:var(--soft)}
+.slot.new{animation:join .4s ease-out}
+@keyframes join{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.slot .ok{margin-left:auto;color:var(--mute);font-size:13px}
+.match .btn{min-width:160px}
+@media(prefers-reduced-motion:reduce){.dot,.pop,.hint,.dot.cur .ring,.radar i,.slot.new,.clock.low{transition:none;animation:none}}
 </style>
 </head>
 <body>
@@ -114,6 +138,13 @@ h2{margin:0 0 10px;font-size:19px;font-weight:600;letter-spacing:-.01em}
   <div class="brand"><svg viewBox="0 0 40 32" aria-hidden="true"><defs><radialGradient id="lb" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".35" stop-color="#2f7bf5"/><stop offset="1" stop-color="#1a56c4"/></radialGradient><radialGradient id="lr" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".35" stop-color="#f04452"/><stop offset="1" stop-color="#c81e2e"/></radialGradient></defs><circle cx="13" cy="13" r="11" fill="url(#lb)"/><circle cx="26" cy="19" r="11" fill="url(#lr)" stroke="#fff" stroke-width="2"/></svg><b>Fence Race</b></div>
   <div class="list" id="modes" role="radiogroup" aria-label="Game mode"></div>
   <div class="playbar"><button class="btn ghost big" id="back" hidden>Resume</button><button class="btn go big" id="start">Play</button></div>
+</div>
+<div class="match screen" id="matchView" hidden aria-live="polite">
+  <div class="radar" id="radar"><i></i><i></i><i></i><svg viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="mr" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".35" stop-color="#f04452"/><stop offset="1" stop-color="#c81e2e"/></radialGradient></defs><circle cx="20" cy="20" r="18" fill="url(#mr)"/></svg></div>
+  <h2 id="mmT">Finding an opponent</h2>
+  <p id="mmP">Searching · 0:00</p>
+  <div class="slots" id="mmSlots"></div>
+  <button class="btn ghost" id="mmCancel">Cancel</button>
 </div>
 <div class="wrap screen" id="gameView" hidden>
   <header>
@@ -210,7 +241,7 @@ function canFence(s,o,x,y){
 function anyFence(s){for(const o of'hv')for(let x=1;x<N;x++)for(let y=1;y<N;y++)if(canFence(s,o,x,y))return true;return false}
 const human=()=>!menuOpen&&S&&S.win<0&&(S.pl[S.turn].seat==='you'||(S.pl[S.turn].seat==='net'&&S.turn===net.me&&net.live));
 const nHumans=()=>S.pl.filter(p=>p.on&&p.seat==='you').length;
-const label=i=>{const p=S.pl[i];if(p.seat==='net')return i===net.me?'You':'Friend';if(p.seat==='puzzle')return P[i].name;return p.seat==='you'?(nHumans()>1?P[i].name:'You'):P[i].name};
+const label=i=>{const p=S.pl[i];if(p.seat==='net')return i===net.me?'You':'Friend';if(p.seat==='puzzle')return P[i].name;if(p.seat==='bot')return S.names&&S.names[i]?S.names[i].n:P[i].name;return p.seat==='you'?(nHumans()>1?P[i].name:'You'):P[i].name};
 
 function newGame(){
   clearTimeout(timer);showGame();$('wait').classList.remove('show');
@@ -220,6 +251,7 @@ function newGame(){
   N=two?9:11;G=(N-1)/2;W=N*C;
   const start=two?[[G,N-1],null,[G,0],null]:[[0,0],[N-1,0],[N-1,N-1],[0,N-1]];
   S={two,gen:(S&&S.gen||0)+1,seq:0,pl:seats.map((s,i)=>({x:start[i]?start[i][0]:0,y:start[i]?start[i][1]:0,gy:two&&start[i]?N-1-start[i][1]:null,f,seat:s,on:s!=='off'})),h:{},v:{},turn:seats.findIndex(s=>s!=='off'),win:-1,last:null,note:''};
+  if(game.kind==='solo'){S.names=foundNames.slice();const on=[0,1,2,3].filter(i=>S.pl[i].on);S.turn=on[Math.floor(Math.random()*on.length)];if(S.turn!==0)S.note=label(S.turn)+' goes first.'}
   build();hist=[];mode='move';preview=null;render();schedule();
 }
 function nextTurn(t){do t=(t+1)%4;while(!S.pl[t].on);return t}
@@ -234,16 +266,19 @@ function act(a){
     if(d>=S.puzzle.target){S.win=0;markSolved(S.puzzle.idx)}
     else if(!p.f)S.note='Out of fences. Undo or restart to try again.';
   }else if(S.win<0)S.turn=nextTurn(S.turn);
-  if(game.kind==='room'){S.seq++;netSend()}
+  S.seq=(S.seq||0)+1;if(game.kind==='room')netSend();
   mode='move';preview=null;render();schedule();
 }
 function schedule(){
   clearTimeout(timer);
   if(S.win>=0||menuOpen||S.puzzle||game.kind==='room')return;
   const p=S.pl[S.turn];
-  if(p.seat==='bot')timer=setTimeout(()=>act(bot(S,S.turn)),560);
+  if(p.seat==='bot'){const a=bot(S,S.turn);timer=setTimeout(()=>act(a),thinkMs(a))}
   else if(!moves(S,S.turn).length&&!(p.f&&anyFence(S)))timer=setTimeout(()=>act({t:'pass'}),1100);
 }
+/* opponents take a human amount of time: a few seconds, longer for fences and now and then a long think */
+function thinkMs(a){let t=1300+Math.random()*2600;if(a.t==='f')t+=900+Math.random()*1800;if(Math.random()<.14)t+=3500+Math.random()*6500;if(S.seq<2)t+=1200;return t}
+function autoMove(s,i){const mv=moves(s,i);if(!mv.length)return{t:'pass'};const d=distMap(s,i);let b=mv[0];for(const m of mv)if(d[m[1]*N+m[0]]<d[b[1]*N+b[0]])b=m;return{t:'m',x:b[0],y:b[1]}}
 function bot(s,i){
   const me=s.pl[i],mv=moves(s,i),D=allDists(s),my=D[i];
   const win=mv.find(m=>isGoal(s,i,m[0],m[1]));if(win)return{t:'m',x:win[0],y:win[1]};
@@ -364,12 +399,14 @@ function render(){
   $('modeT').textContent=modeText(game);
   if(S.puzzle){const d=allDists(S)[2],t=S.puzzle.target;
     $('who').innerHTML=`<div class="chip" style="--pc:${P[2].c}"><span class="sw"></span>Blue's route<small>${d} steps</small></div><div class="chip cur" style="--pc:${d>=t?'#111318':P[0].c}">Goal<small>${t}+ steps</small></div>`}
-  else $('who').innerHTML=S.pl.map((q,i)=>q.on?`<div class="chip${i===cur&&S.win<0?' cur':''}" style="--pc:${P[i].c}"><span class="sw"></span>${label(i)}<small><i></i>${q.f}${i===cur&&S.win<0&&q.seat==='bot'&&!menuOpen?' · thinking…':''}</small></div>`:'').join('');
+  else $('who').innerHTML=S.pl.map((q,i)=>q.on?`<div class="chip${i===cur&&S.win<0?' cur':''}" style="--pc:${P[i].c}"><span class="sw"></span>${label(i)}<small><i></i>${q.f}</small>${i===cur&&S.win<0?'<span class="clock"></span>':''}</div>`:'').join('');
   if(S.note){toast(S.note);S.note=''}
   $('tray').style.setProperty('--pc',P[cur].c);$('drag').style.setProperty('--pc',P[cur].c);
   $('fCount').textContent=p.on||S.puzzle?p.f:0;
   $('fH').setAttribute('aria-pressed',mode==='h');$('fV').setAttribute('aria-pressed',mode==='v');
   $('fH').disabled=$('fV').disabled=!hm||!p.f;
+  syncClock();
+  $('undo').hidden=game.kind==='solo';$('newg').textContent=game.kind==='solo'?(resignArm?'Tap again to resign':'Resign'):'Restart';
   $('undo').disabled=game.kind==='room'||!hist.some(s=>s.pl[s.turn].seat==='you');
   $('newg').disabled=game.kind==='room'&&!net.host;$('again').hidden=game.kind==='room'&&!net.host;
   const w=$('win');w.classList.toggle('show',S.win>=0&&!menuOpen);
@@ -377,7 +414,7 @@ function render(){
     $('winP').textContent=`Blue now needs ${allDists(S)[2]} steps. ${solvedList().length}/3 solved today.`;$('again').textContent=S.puzzle.idx<2?'Next puzzle':'Play again'}
   else if(S.win>=0){const mine=S.pl[S.win].seat==='you'||(S.pl[S.win].seat==='net'&&S.win===net.me);
     w.style.setProperty('--pc',P[S.win].d);$('winT').textContent=label(S.win)+((mine&&(nHumans()===1||game.kind==='room'))?' win!':' wins!');
-    $('winP').textContent=mine?(S.two?'Made it to the far side.':'Straight to the star.'):game.kind==='room'&&!net.host?'Waiting for the host to start a new game.':'They found the gap first.';$('again').textContent='Play again'}
+    $('winP').textContent=S.resigned?'You resigned.':mine?(S.two?'Made it to the far side.':'Straight to the star.'):game.kind==='room'&&!net.host?'Waiting for the host to start a new game.':'They found the gap first.';$('again').textContent='Play again'}
 }
 
 let tt=null;
@@ -457,12 +494,19 @@ function undo(){
   if(i<0)return;clearTimeout(timer);S=hist[i];hist.length=i;S.last=null;S.note='';mode='move';preview=null;render();schedule();
 }
 $('undo').onclick=undo;
-$('newg').onclick=()=>{if(game.kind==='room'){if(net.host)startRoomGame();return}newGame()};
-$('again').onclick=()=>{if(game.kind==='puzzle'&&S.win>=0&&game.p<2)game.p++;if(game.kind==='room'){if(net.host)startRoomGame();return}newGame()};
+$('newg').onclick=()=>{
+  if(game.kind==='room'){if(net.host)startRoomGame();return}
+  if(game.kind==='solo'){
+    if(S.win>=0){findMatch();return}
+    if(!resignArm){resignArm=true;render();clearTimeout(resignT);resignT=setTimeout(()=>{resignArm=false;render()},3000);return}
+    resignArm=false;clearTimeout(timer);const D=allDists(S);let w=-1;S.pl.forEach((q,i)=>{if(q.on&&q.seat==='bot'&&(w<0||D[i]<D[w]))w=i});
+    S.win=w;S.resigned=true;render();return}
+  newGame()};
+$('again').onclick=()=>{if(game.kind==='puzzle'&&S.win>=0&&game.p<2)game.p++;if(game.kind==='room'){if(net.host)startRoomGame();return}if(game.kind==='solo'){findMatch();return}newGame()};
 $('home').onclick=()=>{leaveRoom();openMenu()};
 /* ---------- home screen ---------- */
 const plural=(n,w)=>n+' '+w+(n>1?'s':'');
-const modeText=g=>g.kind==='solo'?'vs '+plural(g.b,'opponent'):g.kind==='multi'?g.h+' players':g.kind==='room'?'Room '+net.code:'Puzzle · '+PZ[g.p].n;
+const modeText=g=>g.kind==='solo'?'Quick match':g.kind==='multi'?g.h+' players':g.kind==='room'?'Room '+net.code:'Puzzle · '+PZ[g.p].n;
 /* a small, static picture of each kind of board */
 function thumb(n,pz){
   const two=n===2,M=two?9:11,c=60,Gm=(M-1)/2,act=pz?[2]:n===2?[0,2]:n===3?[0,1,2]:[0,1,2,3];
@@ -487,7 +531,7 @@ const seg=(key,opts,val)=>`<span class="opts" role="group">${opts.map(([v,t])=>`
 function renderMenu(){
   const g=pick,sv=solvedList(),goal=n=>n===2?'reach the far side':'race to the star';
   const cards=[
-    {k:'solo',t:'Single player',img:thumb(g.b+1),sub:`You vs ${plural(g.b,'opponent')} · ${goal(g.b+1)}`,ctl:seg('b',[[1,'vs 1'],[2,'vs 2'],[3,'vs 3']],g.b)},
+    {k:'solo',t:'Play online',img:thumb(g.b+1),sub:`Get matched with ${g.b===1?'a player':g.b+' players'} · ${goal(g.b+1)}`,ctl:seg('b',[[1,'1 vs 1'],[2,'3 players'],[3,'4 players']],g.b)},
     {k:'multi',t:'Multiplayer',img:thumb(g.h),sub:`${g.h} players on one device · ${goal(g.h)}`,ctl:seg('h',[[2,'2'],[3,'3'],[4,'4']],g.h)},
     {k:'room',t:'Room',img:thumb(2),sub:!net.ready?'Connecting…':'Play a friend anywhere online with a room code',
       ctl:net.ready?seg('rm',[['create','Create'],['join','Join']],g.rm)+(g.rm==='join'?`<input id="codeIn" inputmode="text" autocomplete="off" maxlength="4" placeholder="CODE" aria-label="Room code">`:''):''},
@@ -498,9 +542,9 @@ function renderMenu(){
   $('start').disabled=g.kind==='room'&&!net.ready;
   $('back').hidden=!(S&&S.win<0&&hist.length&&game.kind!=='room'&&!S.puzzle);
 }
-function showGame(){menuOpen=false;$('homeView').hidden=true;$('gameView').hidden=false}
-function openMenu(){clearTimeout(timer);menuOpen=true;pick={...game};renderMenu();$('gameView').hidden=true;$('homeView').hidden=false;window.scrollTo(0,0)}
-function closeMenu(){showGame();render();schedule()}
+function showGame(){menuOpen=false;$('homeView').hidden=true;$('matchView').hidden=true;$('gameView').hidden=false}
+function openMenu(){clearTimeout(timer);stopMatch();menuOpen=true;$('matchView').hidden=true;pick={...game};renderMenu();$('gameView').hidden=true;$('homeView').hidden=false;window.scrollTo(0,0)}
+function closeMenu(){showGame();tKey='';render();schedule()}
 $('modes').addEventListener('click',e=>{
   const c=e.target.closest('[data-k]');if(!c)return;
   const k=c.dataset.k,wasSel=pick.kind===k;pick.kind=k;
@@ -516,10 +560,97 @@ $('start').onclick=()=>{
     else enterRoom(newCode(),true);
     return}
   game={...pick};try{localStorage.setItem('fence-race-game',JSON.stringify(game))}catch(err){}
+  if(game.kind==='solo'){findMatch();return}
   newGame();
 };
 $('back').onclick=closeMenu;
 $('change').onclick=()=>{leaveRoom();openMenu()};
+
+/* ---------- turn clock: every match gives each move a time limit ---------- */
+const TURN=120;let tKey='',t0=0,resignArm=false,resignT=null;
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const localTurn=()=>S&&S.win<0&&!S.puzzle&&(S.pl[S.turn].seat==='you'||(S.pl[S.turn].seat==='net'&&S.turn===net.me&&net.live));
+function syncClock(){
+  if(!S||S.puzzle)return;
+  const k=(S.gen||0)+':'+(S.seq||0)+':'+S.turn;if(k!==tKey){tKey=k;t0=Date.now()}
+  const left=Math.max(0,TURN-Math.floor((Date.now()-t0)/1000)),c=document.querySelector('#who .clock');
+  if(c){c.textContent=fmt(left);c.classList.toggle('low',left<=20)}
+  return left;
+}
+setInterval(()=>{
+  if(menuOpen||!S||S.win>=0||S.puzzle||$('gameView').hidden)return;
+  if(game.kind==='room'&&!net.live)return;
+  const left=syncClock();
+  if(left===0&&localTurn()){const nm=label(S.turn);act(autoMove(S,S.turn));toast(nm==='You'?'Time\'s up. A move was made for you.':'Time\'s up for '+nm+'. A move was made.')}
+},250);
+
+/* ---------- quick match: the search screen and opponent names ---------- */
+const NAMES=[
+ ['United States',['Jake','Emily','Tyler','Madison','Brandon','Ashley','Kevin','Megan','Chris','Jessica','Ryan','Lauren','Austin','Hailey','Jordan','Kayla'],['Miller','Carter','Brooks','Hayes','Turner','Reed','Parker','Collins']],
+ ['India',['Aarav','Priya','Rohan','Ananya','Vikram','Sneha','Arjun','Kavya','Karthik','Divya','Rahul','Meera','Aditya','Ishaan','Pooja','Nikhil'],['Sharma','Iyer','Reddy','Nair','Gupta','Patel','Menon','Rao']],
+ ['United Kingdom',['Oliver','Amelia','Harry','Isla','George','Poppy','Jack','Freya','Alfie','Ellie'],['Wright','Hughes','Bennett','Clarke','Walsh','Foster']],
+ ['Brazil',['Mateus','Larissa','Gabriel','Beatriz','Thiago','Camila','Lucas','Julia','Rafael'],['Silva','Souza','Costa','Almeida','Ferreira','Rocha']],
+ ['Mexico',['Diego','Sofia','Javier','Valeria','Alejandro','Ximena','Emiliano','Fernanda'],['Hernandez','Lopez','Ramirez','Torres','Morales','Cruz']],
+ ['Spain',['Pablo','Lucia','Alvaro','Carmen','Sergio','Paula'],['Garcia','Martin','Ruiz','Navarro','Romero']],
+ ['Germany',['Lukas','Lena','Felix','Hannah','Jonas','Mia','Paul','Emma','Leon'],['Weber','Schmidt','Becker','Wagner','Hoffmann','Fischer']],
+ ['France',['Hugo','Chloe','Louis','Manon','Theo','Camille','Jules','Ines'],['Martin','Bernard','Dubois','Lefebvre','Moreau','Laurent']],
+ ['Italy',['Marco','Giulia','Luca','Chiara','Matteo','Sara','Davide'],['Rossi','Bianchi','Romano','Colombo','Ricci','Greco']],
+ ['Philippines',['Paolo','Angelica','Miguel','Bea','Joshua','Kristine','Carlo'],['Santos','Reyes','Dela Cruz','Bautista','Garcia']],
+ ['Indonesia',['Rizky','Putri','Budi','Ayu','Dimas','Sari','Fajar'],['Pratama','Santoso','Wijaya','Saputra','Hidayat']],
+ ['Nigeria',['Chidi','Ada','Tunde','Ngozi','Emeka','Funmi','Ifeanyi'],['Okafor','Adeyemi','Balogun','Eze','Okonkwo']],
+ ['Japan',['Haruto','Yui','Ren','Sakura','Sota','Hina','Kaito'],['Sato','Tanaka','Suzuki','Kobayashi','Yamamoto']],
+ ['South Korea',['Minjun','Jiwoo','Seojun','Hayoon','Dohyun','Yuna'],['Kim','Park','Choi','Jung','Kang']],
+ ['Turkey',['Emre','Elif','Burak','Zeynep','Mert','Ece'],['Yilmaz','Kaya','Demir','Celik','Aydin']],
+ ['Egypt',['Omar','Layla','Youssef','Nour','Karim','Mariam'],['Hassan','Mahmoud','Farouk','Saleh','Mansour']],
+ ['Canada',['Liam','Chloe','Noah','Avery','Owen','Maya'],['Tremblay','Roy','Campbell','Martin','Wilson']],
+ ['Australia',['Cooper','Zoe','Mason','Matilda','Lachlan','Ruby'],['Smith','Kelly','Murphy','Ryan','Taylor']],
+ ['Vietnam',['Minh','Linh','Huy','Trang','Khoa','Thao'],['Nguyen','Tran','Le','Pham','Vo']],
+ ['Pakistan',['Hamza','Ayesha','Bilal','Fatima','Usman','Hira'],['Khan','Malik','Qureshi','Butt','Raza']],
+ ['Poland',['Jakub','Zuzanna','Kacper','Julia','Szymon'],['Nowak','Kowalski','Wisniewski','Wojcik']],
+ ['Argentina',['Santiago','Martina','Benjamin','Catalina','Joaquin'],['Gonzalez','Rodriguez','Fernandez','Sosa','Acosta']],
+ ['Sri Lanka',['Kasun','Nimali','Tharindu','Dilini'],['Perera','Fernando','Silva','Jayasinghe']],
+ ['Malaysia',['Aiman','Nurul','Hafiz','Siti','Wei Jie'],['Rahman','Ismail','Tan','Lim']],
+ ['Kenya',['Brian','Wanjiru','Kevin','Achieng','Otieno'],['Kamau','Odhiambo','Mwangi','Wanjala']]];
+const pickR=a=>a[Math.floor(Math.random()*a.length)];
+function seenNames(){try{const v=JSON.parse(localStorage.getItem('fence-race-seen'));return Array.isArray(v)?v:[]}catch(e){return[]}}
+function makeName(avoid){
+  const seen=seenNames();let best=null,recent=[];try{recent=JSON.parse(localStorage.getItem('fence-race-seen-first'))||[]}catch(e){}
+  for(let k=0;k<60;k++){
+    const[country,firsts,lasts]=pickR(NAMES),f=pickR(firsts),l=pickR(lasts).replace(/ /g,''),lo=f.toLowerCase().replace(/ /g,''),n2=String(Math.floor(Math.random()*90)+10);
+    const forms=[f,f,f+' '+l[0]+'.',lo+n2,f+'_'+n2,lo+'.'+l.toLowerCase(),f+l,lo+'_'+l[0].toLowerCase(),f+' '+l,lo+String(Math.floor(Math.random()*14)+1995)];
+    const n=pickR(forms),base=f.toLowerCase();
+    if(seen.includes(n.toLowerCase())||avoid.some(a=>a.base===base)||(k<40&&recent.includes(base)))continue;
+    best={n,country,base};break;
+  }
+  best=best||{n:'player'+Math.floor(Math.random()*9000+1000),country:'United States',base:'?'};
+  try{localStorage.setItem('fence-race-seen',JSON.stringify([best.n.toLowerCase(),...seen].slice(0,400)));localStorage.setItem('fence-race-seen-first',JSON.stringify([best.base,...recent].slice(0,60)))}catch(e){}
+  return best;
+}
+let foundNames=[null,null,null,null],mmTimers=[],mmTick=null;
+function stopMatch(){mmTimers.forEach(clearTimeout);mmTimers=[];clearInterval(mmTick);mmTick=null}
+function findMatch(){
+  stopMatch();clearTimeout(timer);menuOpen=true;resignArm=false;
+  $('homeView').hidden=true;$('gameView').hidden=true;$('matchView').hidden=false;window.scrollTo(0,0);
+  const g={...game},n=g.b+1,idx=n===2?[2]:n===3?[1,2]:[1,2,3],need=idx.length,t=Date.now();
+  foundNames=[null,null,null,null];const got=[];
+  $('radar').classList.remove('done');$('mmCancel').hidden=false;
+  $('mmT').textContent=need===1?'Finding an opponent':'Finding players';
+  let newest=null;
+  const slots=()=>{$('mmSlots').innerHTML=idx.map(i=>{const f=foundNames[i];return f?`<div class="slot found${f===newest?' new':''}" style="--pc:${P[i].c}"><span class="av"></span><div><b></b><span class="ct"></span></div><small class="ok">Joined</small></div>`:'<div class="slot wait"><span class="av"></span><div><b></b><span></span></div></div>'}).join('');
+    $('mmSlots').querySelectorAll('.slot.found').forEach((el,k)=>{const f=foundNames[idx.filter(i=>foundNames[i])[k]];el.querySelector('.av').textContent=f.n.replace(/[^A-Za-z]/g,'')[0].toUpperCase();el.querySelector('b').textContent=f.n;el.querySelector('.ct').textContent=f.country})};
+  slots();
+  const tick=()=>{$('mmP').textContent=(got.length<need?'Searching · ':'Starting game · ')+fmt(Math.floor((Date.now()-t)/1000))};tick();mmTick=setInterval(tick,500);
+  let at=0;
+  idx.forEach((i,k)=>{
+    at+=k===0?2200+Math.random()*4800:900+Math.random()*3200;
+    mmTimers.push(setTimeout(()=>{foundNames[i]=makeName(got);got.push(foundNames[i]);newest=foundNames[i];slots();
+      if(got.length===need){$('radar').classList.add('done');$('mmCancel').hidden=true;$('mmT').textContent=need===1?'Opponent found':'Players found';tick();
+        mmTimers.push(setTimeout(()=>{stopMatch();newGame()},1800))}
+      else $('mmT').textContent=`Finding players · ${got.length}/${need}`;
+    },at));
+  });
+}
+$('mmCancel').onclick=()=>{stopMatch();openMenu()};
 
 /* ---------- online rooms: Claude's live room inside Claude, otherwise a direct peer-to-peer link (PeerJS) ---------- */
 const newCode=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];return c};
