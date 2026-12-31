@@ -2,8 +2,10 @@
 
 A browser strategy board game with four modes:
 
-- **1 Player** — you against 1, 2 or 3 computer opponents
-- **2 / 3 / 4 Players** — pass and play on one device
+- **Single player** — you against 1, 2 or 3 computer opponents
+- **Multiplayer** — 2, 3 or 4 players passing one device
+- **Room** — play a friend online with a 4-letter room code (works when the game is opened on Claude, which provides the live room)
+- **Puzzle** — three daily puzzles (easy, medium, hard): use a few fences to stretch Blue's route to a target length
 
 - On your turn, either **move** your marble one square, or **place a fence** (two squares long).
 - Fences block movement, can't cross other fences, and can never seal a player off from the star completely.
