@@ -16,13 +16,13 @@
 :root{color-scheme:light;--bg:#fff;--ink:#111318;--mute:#6b7280;--soft:#f4f5f7;--line:#e6e8ec;--groove:#eceef2;--gold:#fbbf24;--pc:#111318}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-h1,h2,.btn,.pl b,.mode b,.opts button{font-family:Outfit,Inter,system-ui,sans-serif}
-.wrap{max-width:1140px;margin:0 auto;padding:clamp(16px,3vw,40px) max(4vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(20px,3vw,40px);align-items:start}
-header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+h1,h2,.btn,.chip,.mode b,.opts button{font-family:Outfit,Inter,system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,16px) 40px;display:flex;flex-direction:column;align-items:center;gap:clamp(16px,2.4vw,24px)}
+header{width:min(100%,max(320px,calc(100vh - 250px)));display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
 h1{margin:0;font-size:clamp(32px,5vw,44px);line-height:1.05;font-weight:700;letter-spacing:-.02em}
 header p{margin:0;color:var(--mute)}
-.main{display:flex;flex-direction:column;align-items:center;gap:14px}
-.frame{position:relative;width:min(100%,max(320px,calc(100vh - 290px)));padding:clamp(6px,1vw,10px);border-radius:22px;background:var(--groove)}
+.main{width:100%;display:flex;flex-direction:column;align-items:center;gap:14px}
+.frame{position:relative;width:min(100%,max(320px,calc(100vh - 250px)));padding:clamp(6px,1vw,10px);border-radius:22px;background:var(--groove)}
 .felt{border-radius:14px}
 svg{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .dot{transition:transform .3s cubic-bezier(.3,1.3,.5,1)}
@@ -33,9 +33,7 @@ svg{display:block;width:100%;height:auto;touch-action:manipulation;user-select:n
 @keyframes glow{to{opacity:.35}}
 .pop{transform-box:fill-box;transform-origin:center;animation:pop .35s cubic-bezier(.3,1.5,.5,1)}
 @keyframes pop{from{transform:scale(.2);opacity:0}}
-.bar{width:min(100%,max(320px,calc(100vh - 290px)));display:flex;flex-direction:column;gap:10px}
-.status{min-height:56px;padding:12px 16px;border-radius:14px;background:var(--soft);box-shadow:inset 4px 0 0 var(--pc);font-weight:600}
-.status small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.bar{width:min(100%,max(320px,calc(100vh - 250px)));display:flex;flex-direction:column;gap:10px}
 .ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .tray{display:flex;gap:8px;margin-right:auto}
 .piece{width:88px;height:60px;display:grid;place-items:center;border:1px solid transparent;border-radius:16px;background:var(--soft);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;transition:background .15s,box-shadow .15s,transform .1s}
@@ -58,22 +56,8 @@ svg{display:block;width:100%;height:auto;touch-action:manipulation;user-select:n
 .btn:focus-visible,.mode:focus-visible,.opts button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .btn.go{background:var(--ink);border-color:var(--ink);color:#fff}
 .btn.go:hover:not(:disabled){background:#2b2f38}
-aside{display:flex;flex-direction:column;gap:14px}
-.card{border:1px solid var(--line);border-radius:18px;padding:16px 18px}
 h2{margin:0 0 10px;font-size:19px;font-weight:600;letter-spacing:-.01em}
-h2 .sub{font:500 13px Inter,sans-serif;color:var(--mute);margin-left:8px}
-.pl{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:6px 10px;padding:10px;border-radius:12px}
-.pl.cur{background:var(--soft);box-shadow:inset 3px 0 0 var(--pc)}
-.pl.off{opacity:.35}
 .sw{width:18px;height:18px;border-radius:50%;background:var(--pc)}
-.pl b{font-weight:600;font-size:16px}
-.st{color:var(--mute);font-size:14px;white-space:nowrap;text-align:right}
-.fn{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:3px}
-.fn i{width:12px;height:4px;border-radius:2px;background:var(--pc)}
-.fn i.used{background:var(--line)}
-.note{color:var(--mute);font-size:14px;margin:10px 0 0}
-ol{margin:0;padding-left:20px;color:#374151}ol li{margin:5px 0}
-kbd{font:600 12px Inter,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;color:var(--ink)}
 .win{position:absolute;inset:0;display:none;place-items:center;border-radius:22px;background:rgba(255,255,255,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);overflow:auto;padding:10px}
 .win.show{display:grid}
 .win>div{text-align:center;background:#fff;color:var(--ink);padding:26px 28px;border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 50px rgba(17,19,24,.14);max-width:86%}
@@ -94,7 +78,15 @@ kbd{font:600 12px Inter,sans-serif;border:1px solid var(--line);border-bottom-wi
 .opts button[aria-pressed=true]{background:#fff;border-color:var(--line);box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .mact{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .btn.ghost{background:#fff}
-@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.frame,.bar{width:100%}}
+@media(max-width:860px){.frame,.bar,header{width:100%}}
+.who{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border:1px solid transparent;border-radius:12px;background:var(--soft);font-size:15px;font-weight:600;transition:background .15s,box-shadow .15s}
+.chip.cur{background:#fff;border-color:var(--pc);box-shadow:0 0 0 3px color-mix(in srgb,var(--pc) 20%,transparent)}
+.chip .sw{width:12px;height:12px;border-radius:50%;background:var(--pc)}
+.chip small{display:flex;align-items:center;gap:4px;color:var(--mute);font:500 13px Inter,sans-serif}
+.chip small i{width:10px;height:4px;border-radius:2px;background:var(--pc)}
+.toast{position:absolute;left:50%;bottom:20px;z-index:5;transform:translate(-50%,6px);max-width:90%;padding:8px 14px;border-radius:999px;background:var(--ink);color:#fff;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:600px){.tray{flex:1 1 100%;margin:0;justify-content:center}.piece{flex:1;max-width:124px;height:64px}.cnt{flex:0 0 64px}.ctrl>.btn{flex:1}}
 @media(max-width:480px){.win>div{padding:18px 14px}#menu h2{font-size:24px}.mode{padding:9px 4px}.mode b{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.dot,.pop,.hint,.dot.cur .ring{transition:none;animation:none}}
@@ -104,11 +96,13 @@ kbd{font:600 12px Inter,sans-serif;border:1px solid var(--line);border-bottom-wi
 <div class="wrap">
   <header>
     <h1>Fence Race</h1>
-    <p>Race your marble to the gold star. Drop fences to slow everyone else down.</p>
+    <p>Reach your goal first. Drop fences to slow everyone else down.</p>
   </header>
   <section class="main">
+    <div class="bar"><div class="who" id="who"></div></div>
     <div class="frame" id="frame">
       <div class="felt"><svg id="board" viewBox="0 0 660 660" role="img" aria-label="Game board"></svg></div>
+      <div class="toast" id="toast" role="status"></div>
       <div class="win" id="win"><div><h2 id="winT"></h2><p id="winP"></p><div class="mact"><button class="btn go" id="again">Play again</button><button class="btn ghost" id="change">Change mode</button></div></div></div>
       <div class="win" id="menu"><div>
         <h2>Choose a game</h2>
@@ -118,7 +112,6 @@ kbd{font:600 12px Inter,sans-serif;border:1px solid var(--line);border-bottom-wi
       </div></div>
     </div>
     <div class="bar">
-      <div class="status" id="status"></div>
       <div class="ctrl">
         <div class="tray" id="tray" role="group" aria-label="Fences">
           <button class="piece" id="fH" aria-pressed="false" aria-label="Horizontal fence" title="Horizontal fence — tap, or drag onto the board"><i class="hb"></i></button>
@@ -132,31 +125,18 @@ kbd{font:600 12px Inter,sans-serif;border:1px solid var(--line);border-bottom-wi
       <div id="drag"></div>
     </div>
   </section>
-  <aside>
-    <div class="card"><h2>Players<span class="sub" id="modeT"></span></h2><div id="players"></div></div>
-    <div class="card"><h2>How to play</h2>
-      <ol>
-        <li>On your turn, either move one square or place one fence. Drag a fence from under the board, or tap it and then tap the board.</li>
-        <li>A fence is two squares long and blocks movement. It can't cross another fence or seal anyone off from the star completely.</li>
-        <li>Bump into a marble and you hop over it, or slip around its side if the hop is blocked.</li>
-        <li>First marble onto the gold star wins.</li>
-      </ol>
-      <p class="note"><kbd>H</kbd> / <kbd>V</kbd> pick a fence · <kbd>Arrows</kbd> move · <kbd>U</kbd> undo · <kbd>Esc</kbd> cancel</p>
-    </div>
-  </aside>
 </div>
 <script>
 {
-const N=11,G=5,C=60,W=N*C,NS='http://www.w3.org/2000/svg';
+const C=60,NS='http://www.w3.org/2000/svg';
+let N=11,G=5,W=N*C;
 const P=[{name:'Red',c:'#f04452',d:'#c81e2e'},{name:'Yellow',c:'#f7b500',d:'#c98a00'},{name:'Blue',c:'#2f7bf5',d:'#1a56c4'},{name:'Purple',c:'#8b5cf6',d:'#6236d1'}];
-const START=[[0,0],[N-1,0],[N-1,N-1],[0,N-1]];
 const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
 const $=id=>document.getElementById(id);
 const svg=$('board');
 let game={h:1,b:3},pick=null,menuOpen=false,seats;
 try{const m=JSON.parse(localStorage.getItem('fence-race-mode'));if(m&&m.h>=1&&m.h<=4&&m.b>=0&&m.b<=3&&m.h+m.b>=2&&m.h+m.b<=4&&(m.h===1||m.b===0))game={h:m.h,b:m.b}}catch(e){}
 function seatsFor(g){const n=g.h+g.b,idx=n===2?[0,2]:n===3?[0,1,2]:[0,1,2,3],s=['off','off','off','off'];idx.forEach((c,k)=>s[c]=k<g.h?'you':'bot');return s}
-const modeText=g=>g.h===1?`1 player · vs ${g.b} bot${g.b>1?'s':''}`:`${g.h} players · pass and play`;
 let S,hist=[],mode='move',preview=null,timer=null,ptype='mouse',drag=null;
 
 const key=(x,y)=>x+','+y;
@@ -168,11 +148,19 @@ function blocked(s,x,y,dx,dy){
   if(dx===1)return key(x+1,y)in s.v||key(x+1,y+1)in s.v;
   return key(x,y+1)in s.h||key(x+1,y+1)in s.h;
 }
-function distMap(s){
-  const d=new Array(N*N).fill(Infinity),q=[[G,G]];d[G*N+G]=0;
+/* distance to player i's goal: the far row in a 2-player game, the centre star otherwise */
+function distMap(s,i){
+  const d=new Array(N*N).fill(Infinity),q=[];
+  if(s.two){const gy=s.pl[i].gy;for(let x=0;x<N;x++){d[gy*N+x]=0;q.push([x,gy])}}
+  else{d[G*N+G]=0;q.push([G,G])}
   for(let k=0;k<q.length;k++){const[x,y]=q[k];for(const[dx,dy]of DIRS){const nx=x+dx,ny=y+dy,j=ny*N+nx;if(inB(nx,ny)&&d[j]===Infinity&&!blocked(s,x,y,dx,dy)){d[j]=d[y*N+x]+1;q.push([nx,ny])}}}
   return d;
 }
+function allDists(s){
+  if(s.two)return s.pl.map((p,i)=>p.on?distMap(s,i)[p.y*N+p.x]:0);
+  const d=distMap(s,0);return s.pl.map(p=>p.on?d[p.y*N+p.x]:0);
+}
+const isGoal=(s,i,x,y)=>s.two?y===s.pl[i].gy:x===G&&y===G;
 const at=(s,x,y)=>s.pl.findIndex(p=>p.on&&p.x===x&&p.y===y);
 function moves(s,i){
   const p=s.pl[i],out=[],add=(x,y)=>{if(!out.some(m=>m[0]===x&&m[1]===y))out.push([x,y])};
@@ -191,8 +179,8 @@ function canFence(s,o,x,y){
   const k=key(x,y);
   if(k in s.h||k in s.v)return false;
   if(o==='h'?(key(x-1,y)in s.h||key(x+1,y)in s.h):(key(x,y-1)in s.v||key(x,y+1)in s.v))return false;
-  s[o][k]=-1;const d=distMap(s);delete s[o][k];
-  return s.pl.every(p=>!p.on||d[p.y*N+p.x]<Infinity);
+  s[o][k]=-1;const ds=allDists(s);delete s[o][k];
+  return ds.every(v=>v<Infinity);
 }
 function anyFence(s){for(const o of'hv')for(let x=1;x<N;x++)for(let y=1;y<N;y++)if(canFence(s,o,x,y))return true;return false}
 const human=()=>!menuOpen&&S&&S.win<0&&S.pl[S.turn].seat==='you';
@@ -201,15 +189,17 @@ const label=i=>{const p=S.pl[i];return p.seat==='you'?(nHumans()>1?P[i].name:'Yo
 
 function newGame(){
   clearTimeout(timer);menuOpen=false;$('menu').classList.remove('show');seats=seatsFor(game);
-  const n=seats.filter(s=>s!=='off').length,f=n===2?10:n===3?8:6;
-  S={pl:seats.map((s,i)=>({x:START[i][0],y:START[i][1],f,seat:s,on:s!=='off'})),h:{},v:{},turn:seats.findIndex(s=>s!=='off'),win:-1,last:null,note:''};
-  hist=[];mode='move';preview=null;render();schedule();
+  const n=seats.filter(s=>s!=='off').length,f=n===2?10:n===3?8:6,two=n===2;
+  N=two?9:11;G=(N-1)/2;W=N*C;
+  const start=two?[[G,N-1],null,[G,0],null]:[[0,0],[N-1,0],[N-1,N-1],[0,N-1]];
+  S={two,pl:seats.map((s,i)=>({x:start[i]?start[i][0]:0,y:start[i]?start[i][1]:0,gy:two&&start[i]?N-1-start[i][1]:null,f,seat:s,on:s!=='off'})),h:{},v:{},turn:seats.findIndex(s=>s!=='off'),win:-1,last:null,note:''};
+  build();hist=[];mode='move';preview=null;render();schedule();
 }
 function nextTurn(t){do t=(t+1)%4;while(!S.pl[t].on);return t}
 function act(a){
   hist.push(clone(S));
   const p=S.pl[S.turn];S.note='';
-  if(a.t==='m'){p.x=a.x;p.y=a.y;S.last=null;if(a.x===G&&a.y===G)S.win=S.turn}
+  if(a.t==='m'){p.x=a.x;p.y=a.y;S.last=null;if(isGoal(S,S.turn,a.x,a.y))S.win=S.turn}
   else if(a.t==='f'){S[a.o][key(a.x,a.y)]=S.turn;p.f--;S.last=a.o+key(a.x,a.y)}
   else S.note=label(S.turn)+' had no move and passed.';
   if(S.win<0)S.turn=nextTurn(S.turn);
@@ -223,23 +213,23 @@ function schedule(){
   else if(!moves(S,S.turn).length&&!(p.f&&anyFence(S)))timer=setTimeout(()=>act({t:'pass'}),1100);
 }
 function bot(s,i){
-  const me=s.pl[i],d=distMap(s),my=d[me.y*N+me.x],mv=moves(s,i);
-  if(mv.some(m=>m[0]===G&&m[1]===G))return{t:'m',x:G,y:G};
-  const opp=[0,1,2,3].filter(j=>j!==i&&s.pl[j].on),od=opp.map(j=>d[s.pl[j].y*N+s.pl[j].x]),threat=Math.min(...od);
+  const me=s.pl[i],mv=moves(s,i),D=allDists(s),my=D[i];
+  const win=mv.find(m=>isGoal(s,i,m[0],m[1]));if(win)return{t:'m',x:win[0],y:win[1]};
+  const opp=[0,1,2,3].filter(j=>j!==i&&s.pl[j].on),od=opp.map(j=>D[j]),threat=Math.min(...od);
   if(me.f>0&&(threat<my||threat<=3||!mv.length)){
     let best=null,bs=-1e9;
     for(const o of'hv')for(let x=1;x<N;x++)for(let y=1;y<N;y++){
       if(!canFence(s,o,x,y))continue;
-      const k=key(x,y);s[o][k]=i;const nd=distMap(s);delete s[o][k];
-      let sc=Math.random()*.3-1.1*(nd[me.y*N+me.x]-my);
-      opp.forEach((j,n)=>{sc+=(nd[s.pl[j].y*N+s.pl[j].x]-od[n])*(od[n]===threat?1:.35)});
+      const k=key(x,y);s[o][k]=i;const ND=allDists(s);delete s[o][k];
+      let sc=Math.random()*.3-1.1*(ND[i]-my);
+      opp.forEach((j,n)=>{sc+=(ND[j]-od[n])*(od[n]===threat?1:.35)});
       if(sc>bs){bs=sc;best={t:'f',o,x,y}}
     }
     const need=!mv.length?-1e9:threat<=2?.5:threat<my?1:2;
     if(best&&bs>=need)return best;
   }
   if(!mv.length)return{t:'pass'};
-  let bm=mv[0],bd=Infinity;
+  const d=distMap(s,i);let bm=mv[0],bd=Infinity;
   for(const m of mv){const v=d[m[1]*N+m[0]]+Math.random()*.5;if(v<bd){bd=v;bm=m}}
   return{t:'m',x:bm[0],y:bm[1]};
 }
@@ -250,14 +240,18 @@ function star(cx,cy,R,r){let s='';for(let k=0;k<10;k++){const a=-Math.PI/2+k*Mat
 const tint=(c,a)=>c+Math.round(a*255).toString(16).padStart(2,'0');
 let gHints,gFences,gGhost,dots=[];
 function build(){
+  svg.setAttribute('viewBox',`0 0 ${W} ${W}`);
   svg.innerHTML=`<defs>${P.map((p,i)=>`<radialGradient id="g${i}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="${p.c}"/><stop offset="1" stop-color="${p.d}"/></radialGradient>`).join('')}
   <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset="1" stop-color="#f5a70b"/></linearGradient></defs>`;
   const cells=el('g',{});
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){
-    const goal=x===G&&y===G,si=START.findIndex(s=>s[0]===x&&s[1]===y);
-    cells.appendChild(el('rect',{x:x*C+4,y:y*C+4,width:C-8,height:C-8,rx:10,fill:goal?'url(#gold)':si>=0?tint(P[si].c,.14):'#fff'}));
+    let fill='#fff';
+    if(S.two){const gi=S.pl.findIndex(p=>p.on&&p.gy===y);if(gi>=0)fill=tint(P[gi].c,.13)}
+    else if(x===G&&y===G)fill='url(#gold)';
+    else{const si=[[0,0],[N-1,0],[N-1,N-1],[0,N-1]].findIndex(c=>c[0]===x&&c[1]===y);if(si>=0&&S.pl[si].on)fill=tint(P[si].c,.14)}
+    cells.appendChild(el('rect',{x:x*C+4,y:y*C+4,width:C-8,height:C-8,rx:10,fill}));
   }
-  cells.appendChild(el('path',{d:star(G*C+C/2,G*C+C/2+1,19,8),fill:'#fff',opacity:.95}));
+  if(!S.two)cells.appendChild(el('path',{d:star(G*C+C/2,G*C+C/2+1,19,8),fill:'#fff',opacity:.95}));
   svg.appendChild(cells);
   gHints=el('g',{});gFences=el('g',{});gGhost=el('g',{});
   svg.append(gHints,gFences,gGhost);
@@ -279,7 +273,7 @@ function drawGhost(){
   gGhost.appendChild(r);$('place').disabled=!ok;
 }
 function render(){
-  const d=distMap(S),cur=S.turn,hm=human();
+  const cur=S.turn,hm=human();
   S.pl.forEach((p,i)=>{dots[i].style.display=p.on?'':'none';dots[i].style.transform=`translate(${p.x*C+C/2}px,${p.y*C+C/2}px)`;dots[i].classList.toggle('cur',i===cur&&S.win<0)});
   gFences.innerHTML='';
   for(const o of'hv')for(const k in S[o]){
@@ -293,23 +287,9 @@ function render(){
   }
   svg.style.cursor=hm?(mode!=='move'?'crosshair':'pointer'):'default';
   drawGhost();
-  // players panel
-  $('players').innerHTML=S.pl.map((p,i)=>{
-    const steps=d[p.y*N+p.x];
-    const start=seats.filter(s=>s!=='off').length,max=start===2?10:start===3?8:6;
-    return `<div class="pl${i===cur&&S.win<0?' cur':''}${p.on?'':' off'}" style="--pc:${P[i].c}"><span class="sw"></span><b>${p.on?label(i):P[i].name+' · off'}</b><span class="st">${p.on?(steps===0?'Home!':steps+' step'+(steps===1?'':'s')):''}</span>${p.on?`<span class="fn" title="${p.f} fences left">${Array.from({length:max},(_,k)=>`<i class="${k<p.f?'':'used'}"></i>`).join('')}</span>`:''}</div>`;
-  }).join('');
-  // status
-  const st=$('status');st.style.setProperty('--pc',P[cur].c);
   const p=S.pl[cur];
-  if(menuOpen)st.innerHTML=`Choose a game<small>Pick 1 player against the computer, or 2–4 players on one device.</small>`;
-  else if(S.win>=0)st.innerHTML=`${label(S.win)} ${S.pl[S.win].seat==='you'&&nHumans()===1?'reach':'reaches'} the star!<small>Start a new game or undo to try again.</small>`;
-  else if(hm){
-    const mv=moves(S,cur).length;
-    const who=nHumans()>1?P[cur].name+', your turn':'Your turn';
-    const fw=mode==='h'?'horizontal':'vertical';
-    st.innerHTML=`${who}${mode!=='move'?` — ${fw} fence`:''}<small>${S.note?S.note+' ':''}${mode!=='move'?(drag?'Let go over a groove to drop it, or off the board to cancel.':ptype==='mouse'?`Click on the board to drop a ${fw} fence. Click the fence below again to cancel.`:`Tap where it should go, then tap again or press Place fence. Tap the fence below to cancel.`):!mv?'You are boxed in — place a fence.':p.f?'Tap a glowing square to move, or drag a fence from below onto the board.':'Tap a glowing square to move. You are out of fences.'}</small>`;
-  }else st.innerHTML=`${label(cur)} is thinking…<small>${S.note||'Watch where it goes.'}</small>`;
+  $('who').innerHTML=S.pl.map((q,i)=>q.on?`<div class="chip${i===cur&&S.win<0?' cur':''}" style="--pc:${P[i].c}"><span class="sw"></span>${label(i)}<small><i></i>${q.f}${i===cur&&S.win<0&&q.seat==='bot'&&!menuOpen?' · thinking…':''}</small></div>`:'').join('');
+  if(S.note){toast(S.note);S.note=''}
   $('tray').style.setProperty('--pc',P[cur].c);$('drag').style.setProperty('--pc',P[cur].c);
   $('fCount').textContent=p.on?p.f:0;
   $('fH').setAttribute('aria-pressed',mode==='h');$('fV').setAttribute('aria-pressed',mode==='v');
@@ -317,9 +297,11 @@ function render(){
   $('undo').disabled=!hist.some(s=>s.pl[s.turn].seat==='you');
   const w=$('win');w.classList.toggle('show',S.win>=0&&!menuOpen);
   if(S.win>=0){w.style.setProperty('--pc',P[S.win].d);$('winT').textContent=label(S.win)+(S.pl[S.win].seat==='you'&&nHumans()===1?' win!':' wins!');
-    $('winP').textContent=S.pl[S.win].seat==='you'?'Straight to the star.':'They found the gap first.'}
-  $('modeT').textContent=modeText(game);
+    $('winP').textContent=S.pl[S.win].seat==='you'?(S.two?'Made it to the far side.':'Straight to the star.'):'They found the gap first.'}
 }
+
+let tt=null;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1800)}
 
 /* ---------- input ---------- */
 function ptXY(cx,cy){const r=svg.getBoundingClientRect();return[(cx-r.left)*W/r.width,(cy-r.top)*W/r.height]}
@@ -426,7 +408,7 @@ document.addEventListener('keydown',e=>{
     if(m.length)act({t:'m',x:m[0][0],y:m[0][1]});
   }
 });
-build();newGame();openMenu();
+newGame();openMenu();
 }
 </script>
 </body>
