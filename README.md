@@ -28,3 +28,7 @@ Both players need to open the same copy: two people on Claude, or two people on 
 ## Turn timer
 
 Every match gives each move 2 minutes (`TURN` in `index.html`). When time runs out, the game makes a step toward the goal for that player. In quick match you can resign; Undo is off there.
+
+## Art
+
+The painted pieces in `assets/` (logo, log frame, ships, barrels, pills, timer, tray, buttons and scenery) are cut from the supplied pirate asset sheet. Text such as names, counts and the clock is laid over blank versions of those panels, so it stays sharp and can change.
