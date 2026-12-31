@@ -7,13 +7,13 @@
 <meta name="claude:search" content="Pirate Race is a strategy board game where little pirate ships race across a sea grid while players drop rows of barrels to block each other, similar to Quoridor or Blockade. Play quick matches, pass one phone between 2 to 4 players, play a friend online with a room code, or solve daily barrel puzzles. Bright, clean cartoon style with sandy shores and a treasure island.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Fredoka:wght@500;600;700&family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: playful pirate adventure, kept clean: a cartoon sea chart on a white table
-   IDEA: little ships sail a grid of water tiles; rows of barrels block the channels
-   PICTURE: the live sea board, colour coming from the ships' hulls, barrel hoops, sand and the treasure island
-   COLOUR and TYPE: white ground, ink #111, grey #f3f4f6 surfaces, four player colours plus gold; Outfit headings, Inter text
-   LAYOUT: modest title, board first and large, controls under it, a slim rail of players and rules */
+/* VOICE: bold cartoon pirate adventure: loud, chunky, confident
+   IDEA: a night sea under the table; parchment panels and wooden planks outlined in thick tar-brown, like a printed pirate board game
+   PICTURE: the live sea board in a wooden frame; ships, barrel walls, sand shores and a treasure island
+   COLOUR and TYPE: deep sea navy ground, parchment #f6e7c4, tar #2a1608 outlines, gold #f5b82e, four player colours; Pirata One titles, Fredoka labels, Inter text
+   LAYOUT: big pirate title, board first and large, chunky controls under it */
 :root{color-scheme:light;--bg:#fff;--ink:#111318;--mute:#6b7280;--soft:#f4f5f7;--line:#e6e8ec;--groove:#eceef2;--gold:#fbbf24;--pc:#111318}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -167,6 +167,91 @@ h2{margin:0 0 10px;font-size:19px;font-weight:600;letter-spacing:-.01em}
 @keyframes join{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .slot .ok{margin-left:auto;color:var(--mute);font-size:13px}
 .match .btn{min-width:160px}
+
+/* ================= PIRATE SKIN ================= */
+:root{color-scheme:dark;--tar:#2a1608;--parch:#f6e7c4;--parch2:#e8d09a;--parch3:#fff6e0;--wood:#8f5c2c;--wood2:#6b4119;--gold:#f5b82e;--cream:#fff4dc;--sea:#0d2b4a;--ink:#2a1608;--mute:#7a5a33;--soft:#e8d09a;--line:#2a1608}
+body{color:var(--cream);background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cpath d='M0 20q15-10 30 0t30 0 30 0 30 0M-60 50q15-10 30 0t30 0 30 0 30 0 30 0 30 0' fill='none' stroke='%23ffffff' stroke-opacity='.05' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"),
+  radial-gradient(130% 70% at 50% 0%,#1d5486 0%,#0f3459 45%,#081d33 100%) fixed;background-color:#0d2b4a}
+.logo,.shhead h2,header h1,.match h2,.win h2,.cta b{font-family:"Pirata One",Fredoka,serif;font-weight:400;letter-spacing:.01em}
+.btn,.chip,.opts button,.cnt,.slot b,.resume{font-family:Fredoka,Outfit,sans-serif}
+.home button:focus-visible,.btn:focus-visible,.opts button:focus-visible,.piece:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+/* home */
+.me .av{width:50px;height:50px;background:var(--parch);border:3px solid var(--tar);box-shadow:0 0 0 3px var(--gold),0 5px 0 3px var(--tar)}
+.me b{color:var(--cream);font-size:18px}
+.lv{color:#c9d8e8}
+.lv span{height:10px;width:84px;border-radius:6px;background:#06172a;border:2px solid var(--tar)}
+.lv i{background:var(--gold)}
+.trophy{background:var(--wood2);color:var(--gold);border:3px solid var(--tar);box-shadow:0 4px 0 var(--tar);font-size:19px;font-weight:700}
+.logo{margin:4px 0 0;font-size:clamp(64px,19vw,88px);line-height:.95;color:var(--cream);-webkit-text-stroke:9px var(--tar);paint-order:stroke fill;text-shadow:0 7px 0 var(--tar)}
+.logo em{color:var(--gold)}
+.tag{align-self:center;position:relative;margin:8px 0 0;padding:6px 26px;background:#d4313f;color:var(--cream);font:600 15px Fredoka,sans-serif;border-top:3px solid var(--tar);border-bottom:3px solid var(--tar);clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%,14px 50%)}
+.stage::before{background:radial-gradient(closest-side,rgba(0,0,0,.45),transparent)}
+.resume{background:var(--parch);color:var(--tar)!important;border:3px solid var(--tar);box-shadow:0 5px 0 var(--tar)}
+.cta{border:3px solid var(--tar);box-shadow:0 7px 0 var(--tar);border-radius:20px;min-height:84px}
+.cta b{font-size:40px;line-height:.95;-webkit-text-stroke:5px var(--tar);paint-order:stroke fill}
+.cta small{font:600 14px Fredoka,sans-serif;opacity:.95}
+.cta:active:not(:disabled){transform:translateY(6px);box-shadow:0 1px 0 var(--tar)}
+.tile{border:3px solid var(--tar);box-shadow:0 6px 0 var(--tar);font-weight:700;font-size:18px}
+.tile:active{transform:translateY(5px);box-shadow:0 1px 0 var(--tar)}
+.tile .gl{background:rgba(255,255,255,.2);border:2px solid rgba(42,22,8,.35)}
+.tile .badge{background:var(--parch3);color:var(--tar);border:2px solid var(--tar)}
+.ic{border:3px solid var(--tar);box-shadow:0 4px 0 var(--tar)}
+/* sheet */
+.sheet-bg{background:rgba(4,14,26,.6)}
+.sheet{background:var(--parch);color:var(--tar);border:4px solid var(--tar);border-bottom:0;box-shadow:0 -10px 0 rgba(42,22,8,.25)}
+.grab{background:#c9a868;height:6px;width:48px}
+.shhead h2{font-size:36px;line-height:1}
+.shhead p,.note{color:var(--mute)}
+.shhead .icon{background:var(--parch2)}
+.opts{background:var(--parch2);border:3px solid var(--tar);border-radius:14px}
+.opts button{color:var(--tar);font-size:16px}
+.opts button[aria-pressed=true]{background:var(--parch3);border:2px solid var(--tar);box-shadow:0 3px 0 var(--tar)}
+.sheet input{background:var(--parch3);border:3px solid var(--tar);color:var(--tar)}
+.sheet input:focus{outline:3px solid var(--gold)}
+.sheet .cta{min-height:66px;font:700 24px Fredoka,sans-serif}
+/* buttons */
+.btn{background:var(--parch);color:var(--tar);border:3px solid var(--tar);border-radius:14px;font-weight:700;box-shadow:0 4px 0 var(--tar);transition:transform .08s,box-shadow .08s}
+.btn:hover:not(:disabled){border-color:var(--tar);background:var(--parch3)}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--tar)}
+.btn:disabled{opacity:.5}
+.btn.go,.btn.go:hover:not(:disabled){background:var(--gold);border-color:var(--tar);color:var(--tar);box-shadow:0 4px 0 var(--tar)}
+.btn.go:active:not(:disabled){box-shadow:0 1px 0 var(--tar)}
+.btn.ghost{background:var(--parch)}
+.icon{width:48px}
+/* game */
+header h1{font-size:clamp(34px,6vw,44px);color:var(--cream);-webkit-text-stroke:5px var(--tar);paint-order:stroke fill;text-shadow:0 4px 0 var(--tar)}
+header p{color:#c9d8e8;font-weight:500}
+.frame{padding:clamp(10px,1.8vw,16px);border-radius:26px;border:4px solid var(--tar);background:repeating-linear-gradient(90deg,#9a6531 0 46px,#8a5626 46px 49px),#9a6531;box-shadow:inset 0 3px 0 rgba(255,255,255,.18),inset 0 -4px 0 rgba(0,0,0,.25),0 8px 0 var(--tar)}
+.felt{background:#9fd2ec;border-radius:14px;border:3px solid var(--tar)}
+.chip{background:var(--parch2);color:var(--tar);border:3px solid var(--tar);box-shadow:0 3px 0 var(--tar);opacity:.82}
+.chip.cur{background:var(--parch3);border-color:var(--tar);opacity:1;transform:translateY(-2px);box-shadow:0 5px 0 var(--tar),0 0 0 3px var(--pc)}
+.chip .sw{width:14px;height:14px;border:2px solid var(--tar)}
+.chip small{color:var(--mute);font-weight:600}
+.clock{background:var(--tar);color:var(--gold)}
+.clock.low{background:#d4313f;color:#fff}
+.piece{background:var(--parch);border:3px solid var(--tar);box-shadow:0 4px 0 var(--tar)}
+.piece:hover:not(:disabled){background:var(--parch3)}
+.piece[aria-pressed=true]{background:var(--parch3);border-color:var(--tar);box-shadow:0 4px 0 var(--tar),0 0 0 4px var(--pc)}
+.cnt{background:var(--wood2);color:var(--gold);border:3px solid var(--tar);box-shadow:0 4px 0 var(--tar);font-weight:700;font-size:24px}
+.win{background:rgba(6,20,36,.55);border-radius:14px}
+.win>div{background:var(--parch);color:var(--tar);border:4px solid var(--tar);border-radius:22px;box-shadow:0 8px 0 var(--tar)}
+.win h2{font-size:clamp(40px,7vw,54px);line-height:1;-webkit-text-stroke:5px var(--tar);paint-order:stroke fill}
+.win p{color:var(--mute)}
+.code{color:var(--tar)}
+.toast{background:var(--tar);color:var(--gold);border:2px solid var(--gold);font-weight:600}
+/* match */
+.match h2{font-size:clamp(40px,10vw,52px);color:var(--cream);-webkit-text-stroke:5px var(--tar);paint-order:stroke fill;text-shadow:0 4px 0 var(--tar)}
+.match p{color:#c9d8e8}
+.radar i{border:3px solid rgba(245,184,46,.7)}
+.radar::before{content:"";position:absolute;width:112px;height:112px;border-radius:50%;background:var(--parch);border:4px solid var(--tar);box-shadow:0 0 0 4px var(--gold),0 6px 0 4px var(--tar)}
+.radar svg{position:relative;filter:none}
+.slot{background:var(--parch);color:var(--tar);border:3px solid var(--tar);box-shadow:0 4px 0 var(--tar)}
+.slot .av{border:3px solid var(--tar)}
+.slot span,.slot .ok{color:var(--mute)}
+.slot.wait .av{display:grid;width:44px;height:44px;margin:0;border-radius:50%;background:var(--parch2)}
+.slot.wait b{background:var(--parch2)}
+.slot.wait span{background:#efdcae}
 @media(prefers-reduced-motion:reduce){.dot,.pop,.hint,.dot.cur .ring,.radar i,.slot.new,.clock.low,.sheet,.sheet-bg,.stage svg{transition:none;animation:none}}
 </style>
 </head>
@@ -575,15 +660,15 @@ $('home').onclick=()=>{leaveRoom();openMenu()};
 const plural=(n,w)=>n+' '+w+(n>1?'s':'');
 const modeText=g=>g.kind==='solo'?'Quick match':g.kind==='multi'?'Pass & play · '+g.h:g.kind==='room'?'Room '+net.code:'Puzzle · '+PZ[g.p].n;
 const ICON={
- solo:`<svg viewBox="0 0 30 30"><circle cx="11.5" cy="12.5" r="7.5" fill="#fff" opacity=".7"/><circle cx="19" cy="18" r="7.5" fill="#fff"/></svg>`,
- multi:`<svg viewBox="0 0 30 30" fill="#fff"><circle cx="9" cy="9" r="5.2"/><circle cx="21" cy="9" r="5.2" opacity=".75"/><circle cx="9" cy="21" r="5.2" opacity=".75"/><circle cx="21" cy="21" r="5.2"/></svg>`,
- room:`<svg viewBox="0 0 30 30"><path d="M10 15h10" stroke="#fff" stroke-width="2.4" stroke-dasharray="2.4 3" stroke-linecap="round"/><circle cx="6.5" cy="15" r="5.2" fill="#fff"/><circle cx="23.5" cy="15" r="5.2" fill="#fff"/></svg>`,
- puzzle:`<svg viewBox="0 0 30 30" fill="none"><path d="M8 6v13h14" stroke="#111318" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="12" r="4.4" fill="#111318"/></svg>`};
-const MC={solo:['#f04452','#c81e2e','#fff'],multi:['#8b5cf6','#6236d1','#fff'],room:['#2f7bf5','#1a56c4','#fff'],puzzle:['#f7b500','#c98a00','#111318']};
+ solo:`<svg viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-linecap="round"><circle cx="15" cy="15" r="7" stroke-width="3"/><circle cx="15" cy="15" r="2.2" fill="#fff" stroke="none"/><path d="M15 2.5v6M15 21.5v6M2.5 15h6M21.5 15h6M6.2 6.2l4.2 4.2M19.6 19.6l4.2 4.2M23.8 6.2l-4.2 4.2M10.4 19.6l-4.2 4.2" stroke-width="2.8"/></svg>`,
+ multi:`<svg viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-linecap="round"><path d="M6 6l15 15M24 6L9 21" stroke-width="3.2"/><path d="M17.5 23.5l5-5M12.5 23.5l-5-5" stroke-width="3"/><circle cx="24.5" cy="25" r="2" fill="#fff" stroke="none"/><circle cx="5.5" cy="25" r="2" fill="#fff" stroke="none"/></svg>`,
+ room:`<svg viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="6" r="3" stroke-width="2.8"/><path d="M15 9v17M9.5 13h11" stroke-width="3"/><path d="M5 18c0 5 4.5 8 10 8s10-3 10-8" stroke-width="3"/><path d="M3 20l2-3 3 2.5M27 20l-2-3-3 2.5" stroke-width="2.4"/></svg>`,
+ puzzle:`<svg viewBox="0 0 30 30" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l7-3 8 3 7-3v19l-7 3-8-3-7 3z" fill="#fff6e0" stroke="#2a1608" stroke-width="2.4"/><path d="M8 19c3-1 3-6 7-6" stroke="#2a1608" stroke-width="2" stroke-dasharray="2 2.6"/><path d="M17.5 9.5l4 4m0-4l-4 4" stroke="#d4313f" stroke-width="2.8"/></svg>`};
+const MC={solo:['#e23b45','#b4212c','#fff'],multi:['#7c4ddb','#5a2fb5','#fff'],room:['#2a76d8','#1a54a8','#fff'],puzzle:['#f5b82e','#c98a00','#2a1608']};
 const paint=(el,k)=>{const[c,d,t]=MC[k];el.style.setProperty('--tc',c);el.style.setProperty('--td',d);el.style.setProperty('--tt',t)};
 /* the home picture: a tilted 9x9 board mid-game */
 function boardArt(){
-  const c=C,M=9;let o=`<svg viewBox="-12 -12 564 564"><rect x="-12" y="6" width="564" height="552" rx="40" fill="#8cc4e2"/><rect x="-12" y="-12" width="564" height="552" rx="40" fill="#a9d8f0"/>`;
+  const c=C,M=9;let o=`<svg viewBox="-34 -34 608 626"><rect x="-32" y="-14" width="604" height="604" rx="46" fill="#2a1608"/><rect x="-32" y="-32" width="604" height="604" rx="46" fill="#9a6531" stroke="#2a1608" stroke-width="5"/>${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>`<path d="M${-30+i*50} -29V569" stroke="#8a5626" stroke-width="3"/>`).join('')}<rect x="-9" y="-9" width="558" height="558" rx="24" fill="#9fd2ec" stroke="#2a1608" stroke-width="5"/>`;
   for(let y=0;y<M;y++)for(let x=0;x<M;x++){const sand=y===0||y===M-1;o+=`<rect x="${x*c+4}" y="${y*c+4}" width="${c-8}" height="${c-8}" rx="10" fill="${sand?'#f6e2b3':'#e4f4fc'}"/>`;
     if(!sand&&waveAt(x,y))o+=`<path d="M${x*c+17} ${y*c+33}q6.5-6 13 0t13 0" fill="none" stroke="#bfe2f4" stroke-width="2.4" stroke-linecap="round"/>`}
   o+=flagStr(14,30,P[0].c)+flagStr(510,30,P[0].c)+flagStr(14,510,P[2].c)+flagStr(510,510,P[2].c);
@@ -601,7 +686,7 @@ function renderMenu(){
   $('wins').innerHTML=TROPHY+w;
   if(!$('stage').firstChild){$('stage').innerHTML=boardArt();$('meAv').innerHTML=`<svg viewBox="-26 -29 52 52">${shipStr(P[0].c,P[0].d)}</svg>`}
   const tiles=[['multi','Pass & play',''],['room','Room',''],['puzzle','Puzzle',`${sv.length}/3`]];
-  $('modes').innerHTML=`<button class="cta" data-k="solo">Play online<small>Quick match with players</small></button>
+  $('modes').innerHTML=`<button class="cta" data-k="solo"><b>Set Sail</b><small>Play online · quick match</small></button>
   <div class="tiles">${tiles.map(([k,t,b])=>`<button class="tile" data-k="${k}"><span class="gl">${ICON[k]}</span>${t}${b?`<span class="badge">${b}</span>`:''}</button>`).join('')}</div>`;
   $('modes').querySelectorAll('[data-k]').forEach(el=>paint(el,el.dataset.k));
   $('back').hidden=!(S&&S.win<0&&hist.length&&game.kind!=='room'&&!S.puzzle);
