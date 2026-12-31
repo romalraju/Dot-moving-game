@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fence Race</title>
-<meta name="claude:search" content="Fence Race is a board game where marbles race across a grid while players place fences to block each other, similar to Quoridor or Blockade. Play against computer opponents, pass one phone between 2 to 4 players, play a friend online with a room code, or solve daily fence puzzles. Clean white design with glossy coloured marbles.">
+<title>Pirate Race</title>
+<meta name="claude:search" content="Pirate Race is a strategy board game where little pirate ships race across a sea grid while players drop rows of barrels to block each other, similar to Quoridor or Blockade. Play quick matches, pass one phone between 2 to 4 players, play a friend online with a room code, or solve daily barrel puzzles. Bright, clean cartoon style with sandy shores and a treasure island.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: clean and calm, a modern tabletop game on a white table
-   IDEA: a minimalist printed game board: white squares, soft grey grooves, bright pieces
-   PICTURE: the live board, colour coming only from the marbles, fences and the gold star
+/* VOICE: playful pirate adventure, kept clean: a cartoon sea chart on a white table
+   IDEA: little ships sail a grid of water tiles; rows of barrels block the channels
+   PICTURE: the live sea board, colour coming from the ships' hulls, barrel hoops, sand and the treasure island
    COLOUR and TYPE: white ground, ink #111, grey #f3f4f6 surfaces, four player colours plus gold; Outfit headings, Inter text
    LAYOUT: modest title, board first and large, controls under it, a slim rail of players and rules */
 :root{color-scheme:light;--bg:#fff;--ink:#111318;--mute:#6b7280;--soft:#f4f5f7;--line:#e6e8ec;--groove:#eceef2;--gold:#fbbf24;--pc:#111318}
@@ -32,7 +32,8 @@ header p{margin:0 0 0 auto;color:var(--mute);font-size:14px;white-space:nowrap}
 .home button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .me{display:flex;align-items:center;gap:10px}
-.me .av{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9 0,#f04452 38%,#c81e2e 100%);box-shadow:0 3px 0 #e4e6ea}
+.me .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#e4f4fc;box-shadow:0 3px 0 #cfe6f3}
+.me .av svg{width:34px;height:34px}
 .me b{display:block;font-size:17px;font-weight:600;line-height:1.1}
 .lv{display:flex;align-items:center;gap:6px;color:var(--mute);font:500 12px Inter,sans-serif}
 .lv span{width:74px;height:7px;border-radius:4px;background:var(--groove);overflow:hidden}
@@ -81,7 +82,7 @@ header p{margin:0 0 0 auto;color:var(--mute);font-size:14px;white-space:nowrap}
 .code{font:700 clamp(40px,8vw,54px)/1 Outfit,sans-serif;letter-spacing:.14em;margin:6px 0 10px}
 .btn.big{flex:1;min-height:58px;border-radius:18px;font-size:20px}
 .main{width:100%;display:flex;flex-direction:column;align-items:center;gap:14px}
-.frame{position:relative;width:min(100%,max(320px,calc(100vh - 250px)));padding:clamp(6px,1vw,10px);border-radius:22px;background:var(--groove)}
+.frame{position:relative;width:min(100%,max(320px,calc(100vh - 250px)));padding:clamp(6px,1vw,10px);border-radius:22px;background:#a9d8f0;box-shadow:0 6px 0 #8cc4e2}
 .felt{border-radius:14px}
 svg{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .dot{transition:transform .3s cubic-bezier(.3,1.3,.5,1)}
@@ -101,10 +102,12 @@ svg{display:block;width:100%;height:auto;touch-action:manipulation;user-select:n
 .piece[aria-pressed=true]{background:#fff;border-color:var(--pc);box-shadow:0 0 0 3px color-mix(in srgb,var(--pc) 22%,transparent)}
 .piece:disabled{opacity:.35;cursor:default}
 .piece:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.piece i{display:block;border-radius:7px;background:var(--pc);box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
-.hb{width:52px;height:13px}.vb{width:13px;height:40px}
+.piece i{display:block;border-radius:6px;border:1.5px solid #7a4b25;background:var(--brl)}
+.piece,#drag{--brl:linear-gradient(90deg,#c48a52 0 13%,var(--pc) 13% 19%,#c48a52 19% 30%,#7a4b25 30% 34%,#c48a52 34% 47%,var(--pc) 47% 53%,#c48a52 53% 66%,#7a4b25 66% 70%,#c48a52 70% 81%,var(--pc) 81% 87%,#c48a52 87%)}
+.vb,#drag.v{--brl:linear-gradient(180deg,#c48a52 0 13%,var(--pc) 13% 19%,#c48a52 19% 30%,#7a4b25 30% 34%,#c48a52 34% 47%,var(--pc) 47% 53%,#c48a52 53% 66%,#7a4b25 66% 70%,#c48a52 70% 81%,var(--pc) 81% 87%,#c48a52 87%)}
+.hb{width:56px;height:16px}.vb{width:16px;height:44px}
 .cnt{min-width:60px;display:grid;place-items:center;border-radius:16px;background:var(--soft);font:600 22px Outfit,sans-serif}
-#drag{position:fixed;left:0;top:0;z-index:30;display:none;pointer-events:none;border-radius:8px;background:var(--pc);opacity:.85;box-shadow:0 8px 20px rgba(17,19,24,.2)}
+#drag{position:fixed;left:0;top:0;z-index:30;display:none;pointer-events:none;border-radius:7px;border:1.5px solid #7a4b25;background:var(--brl);opacity:.9;box-shadow:0 8px 20px rgba(17,19,24,.2)}
 .seg{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px;flex:1 1 220px}
 .btn{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-size:16px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
 .seg .btn{flex:1;border-color:transparent;background:transparent}
@@ -134,7 +137,7 @@ h2{margin:0 0 10px;font-size:19px;font-weight:600;letter-spacing:-.01em}
 .chip.cur{background:#fff;border-color:var(--pc);box-shadow:0 0 0 3px color-mix(in srgb,var(--pc) 20%,transparent)}
 .chip .sw{width:12px;height:12px;border-radius:50%;background:var(--pc)}
 .chip small{display:flex;align-items:center;gap:4px;color:var(--mute);font:500 13px Inter,sans-serif}
-.chip small i{width:10px;height:4px;border-radius:2px;background:var(--pc)}
+.chip small i{width:12px;height:6px;border-radius:2px;background:linear-gradient(90deg,#c48a52 0 25%,var(--pc) 25% 45%,#c48a52 45% 55%,var(--pc) 55% 75%,#c48a52 75%);border:1px solid #7a4b25}
 .toast{position:absolute;left:50%;bottom:20px;z-index:5;transform:translate(-50%,6px);max-width:90%;padding:8px 14px;border-radius:999px;background:var(--ink);color:#fff;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast.fixed{position:fixed;bottom:110px;z-index:30}
@@ -170,11 +173,11 @@ h2{margin:0 0 10px;font-size:19px;font-weight:600;letter-spacing:-.01em}
 <body>
 <div class="home screen" id="homeView">
   <div class="topbar">
-    <div class="me"><span class="av" aria-hidden="true"></span><div><b>You</b><div class="lv" id="lvl"></div></div></div>
+    <div class="me"><span class="av" aria-hidden="true" id="meAv"></span><div><b>You</b><div class="lv" id="lvl"></div></div></div>
     <div class="trophy" id="wins" title="Wins"></div>
   </div>
-  <h1 class="logo">Fence <em>Race</em></h1>
-  <p class="tag">Race to the other side. Block with fences.</p>
+  <h1 class="logo">Pirate <em>Race</em></h1>
+  <p class="tag">Sail to the far shore. Block rivals with barrels.</p>
   <div class="stage" id="stage" aria-hidden="true"></div>
   <button class="resume" id="back" hidden><i></i>Resume game</button>
   <div id="modes"></div>
@@ -187,7 +190,7 @@ h2{margin:0 0 10px;font-size:19px;font-weight:600;letter-spacing:-.01em}
   <button class="cta" id="start">Play</button>
 </div>
 <div class="match screen" id="matchView" hidden aria-live="polite">
-  <div class="radar" id="radar"><i></i><i></i><i></i><svg viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="mr" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".35" stop-color="#f04452"/><stop offset="1" stop-color="#c81e2e"/></radialGradient></defs><circle cx="20" cy="20" r="18" fill="url(#mr)"/></svg></div>
+  <div class="radar" id="radar"><i></i><i></i><i></i><svg viewBox="-26 -29 52 52" aria-hidden="true" id="radarShip"></svg></div>
   <h2 id="mmT">Finding an opponent</h2>
   <p id="mmP">Searching · 0:00</p>
   <div class="slots" id="mmSlots"></div>
@@ -196,7 +199,7 @@ h2{margin:0 0 10px;font-size:19px;font-weight:600;letter-spacing:-.01em}
 <div class="wrap screen" id="gameView" hidden>
   <header>
     <button class="btn icon" id="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <h1>Fence Race</h1>
+    <h1>Pirate Race</h1>
     <p id="modeT"></p>
   </header>
   <section class="main">
@@ -209,12 +212,12 @@ h2{margin:0 0 10px;font-size:19px;font-weight:600;letter-spacing:-.01em}
     </div>
     <div class="bar">
       <div class="ctrl">
-        <div class="tray" id="tray" role="group" aria-label="Fences">
-          <button class="piece" id="fH" aria-pressed="false" aria-label="Horizontal fence" title="Horizontal fence — tap, or drag onto the board"><i class="hb"></i></button>
-          <span class="cnt" id="fCount" title="Fences left">0</span>
-          <button class="piece" id="fV" aria-pressed="false" aria-label="Vertical fence" title="Vertical fence — tap, or drag onto the board"><i class="vb"></i></button>
+        <div class="tray" id="tray" role="group" aria-label="Barrels">
+          <button class="piece" id="fH" aria-pressed="false" aria-label="Horizontal barrels" title="Horizontal barrels — tap, or drag onto the board"><i class="hb"></i></button>
+          <span class="cnt" id="fCount" title="Barrels left">0</span>
+          <button class="piece" id="fV" aria-pressed="false" aria-label="Vertical barrels" title="Vertical barrels — tap, or drag onto the board"><i class="vb"></i></button>
         </div>
-        <button class="btn go" id="place" hidden>Place fence</button>
+        <button class="btn go" id="place" hidden>Place</button>
         <button class="btn" id="undo">Undo</button>
         <button class="btn" id="newg">Restart</button>
       </div>
@@ -311,7 +314,7 @@ function act(a){
   if(S.puzzle){
     const d=allDists(S)[2];
     if(d>=S.puzzle.target){S.win=0;markSolved(S.puzzle.idx)}
-    else if(!p.f)S.note='Out of fences. Undo or restart to try again.';
+    else if(!p.f)S.note='Out of barrels. Undo or restart to try again.';
   }else if(S.win<0)S.turn=nextTurn(S.turn);
   S.seq=(S.seq||0)+1;if(game.kind==='room')netSend();
   mode='move';preview=null;render();schedule();
@@ -392,25 +395,42 @@ const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAt
 function star(cx,cy,R,r){let s='';for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r:R;s+=(k?'L':'M')+(cx+rr*Math.cos(a)).toFixed(1)+' '+(cy+rr*Math.sin(a)).toFixed(1)}return s+'Z'}
 const tint=(c,a)=>c+Math.round(a*255).toString(16).padStart(2,'0');
 let gHints,gFences,gGhost,dots=[];
-function build(){
-  svg.setAttribute('viewBox',`0 0 ${W} ${W}`);
-  svg.innerHTML=`<defs>${P.map((p,i)=>`<radialGradient id="g${i}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="${p.c}"/><stop offset="1" stop-color="${p.d}"/></radialGradient>`).join('')}
-  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset="1" stop-color="#f5a70b"/></linearGradient></defs>`;
-  const cells=el('g',{});
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
-    let fill='#fff';
-    if(S.two){const gi=S.pl.findIndex(p=>(p.on||p.seat==='net')&&p.gy===y);if(gi>=0)fill=tint(P[gi].c,.13)}
-    else if(x===G&&y===G)fill='url(#gold)';
-    else{const si=[[0,0],[N-1,0],[N-1,N-1],[0,N-1]].findIndex(c=>c[0]===x&&c[1]===y);if(si>=0&&S.pl[si].on)fill=tint(P[si].c,.14)}
-    cells.appendChild(el('rect',{x:x*C+4,y:y*C+4,width:C-8,height:C-8,rx:10,fill}));
+/* a little pirate ship, centred on 0,0 */
+const shipStr=(c,d)=>`<ellipse cx="2" cy="17" rx="19" ry="5" fill="#0b3b5c" opacity=".18"/><path d="M-21 3H21L15 15H-15Z" fill="${c}"/><path d="M-18 9.5H18L15 15H-15Z" fill="${d}"/><rect x="-22" y="1" width="44" height="4" rx="2" fill="#7a4b25"/><rect x="-1.6" y="-25" width="3.2" height="27" rx="1.2" fill="#7a4b25"/><path d="M-12-20Q0-24 12-20L10.5-2Q0-5-10.5-2Z" fill="#fffaf0" stroke="#e3d6bd" stroke-width="1.2"/><circle cy="-11" r="3.8" fill="${c}"/><path d="M1.6-25 11.5-22 1.6-19Z" fill="${d}"/>`;
+/* a row of three barrels (or grey rocks for a puzzle's fixed reefs) covering two squares */
+function barrelsStr(o,x,y,col){
+  const L=2*C-6,gp=3,bl=(L-2*gp)/3,th=17,st=(o==='h'?(x-1)*C:(y-1)*C)+3;let out='';
+  for(let k=0;k<3;k++){const a=st+k*(bl+gp),R=(u,v,w,h,f,ex)=>o==='h'?`<rect x="${u}" y="${v}" width="${w}" height="${h}" ${f}${ex||''}/>`:`<rect x="${v+(x*C)-(y*C)}" y="${u+(y*C)-(x*C)}" width="${h}" height="${w}" ${f}${ex||''}/>`;
+    const cy=(o==='h'?y*C:x*C)-th/2,u=o==='h'?a:a,uu=o==='h'?a:a;
+    if(col===null){out+=o==='h'?`<ellipse cx="${a+bl/2}" cy="${y*C}" rx="${bl/2+1}" ry="${th/2+(k%2)}" fill="#8e99a6"/><ellipse cx="${a+bl/2-4}" cy="${y*C-3}" rx="${bl/4}" ry="${th/5}" fill="#b7c0ca"/>`:`<ellipse cx="${x*C}" cy="${a+bl/2}" rx="${th/2+(k%2)}" ry="${bl/2+1}" fill="#8e99a6"/><ellipse cx="${x*C-3}" cy="${a+bl/2-4}" rx="${th/5}" ry="${bl/4}" fill="#b7c0ca"/>`;continue}
+    if(o==='h')out+=`<rect x="${a}" y="${cy}" width="${bl}" height="${th}" rx="6" fill="#c48a52" stroke="#7a4b25" stroke-width="1.5"/><rect x="${a+bl*.2}" y="${cy}" width="4" height="${th}" fill="${col}"/><rect x="${a+bl*.8-4}" y="${cy}" width="4" height="${th}" fill="${col}"/><path d="M${a+4} ${y*C}H${a+bl-4}" stroke="#a56f3e" stroke-width="1.2"/>`;
+    else out+=`<rect x="${cy}" y="${a}" width="${th}" height="${bl}" rx="6" fill="#c48a52" stroke="#7a4b25" stroke-width="1.5"/><rect x="${cy}" y="${a+bl*.2}" width="${th}" height="4" fill="${col}"/><rect x="${cy}" y="${a+bl*.8-4}" width="${th}" height="4" fill="${col}"/><path d="M${x*C} ${a+4}V${a+bl-4}" stroke="#a56f3e" stroke-width="1.2"/>`;
   }
-  if(!S.two)cells.appendChild(el('path',{d:star(G*C+C/2,G*C+C/2+1,19,8),fill:'#fff',opacity:.95}));
-  svg.appendChild(cells);
+  return out;
+}
+function barrels(o,x,y,col,cls){const g=el('g',{class:cls||''});g.innerHTML=barrelsStr(o,x,y,col);return g}
+const waveAt=(x,y)=>(x*7+y*3)%5===0;
+const flagStr=(fx,fy,c)=>`<path d="M${fx} ${fy+16}V${fy-14}" stroke="#7a4b25" stroke-width="2.4" stroke-linecap="round"/><path d="M${fx+1} ${fy-14}L${fx+15} ${fy-9}L${fx+1} ${fy-4}Z" fill="${c}"/>`;
+const islandStr=(cx,cy)=>`<circle cx="${cx}" cy="${cy+3}" r="29" fill="#8cc4e2"/><circle cx="${cx}" cy="${cy}" r="28" fill="#f6e2b3" stroke="#ead08f" stroke-width="2"/><path d="M${cx-8} ${cy-8}l16 16m0-16-16 16" stroke="#e0313f" stroke-width="4.5" stroke-linecap="round"/>`;
+function build(){
+  svg.setAttribute('viewBox',`0 0 ${W} ${W}`);svg.innerHTML='';
+  const cells=el('g',{});let deco='';
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    let fill='#e4f4fc',sand=false;
+    if(S.two){const gi=S.pl.findIndex(p=>(p.on||p.seat==='net')&&p.gy===y);if(gi>=0){fill='#f6e2b3';sand=true}}
+    else{const si=[[0,0],[N-1,0],[N-1,N-1],[0,N-1]].findIndex(c=>c[0]===x&&c[1]===y);if(si>=0&&S.pl[si].on)fill=tint(P[si].c,.22)}
+    cells.appendChild(el('rect',{x:x*C+4,y:y*C+4,width:C-8,height:C-8,rx:10,fill}));
+    if(!sand&&waveAt(x,y)&&!(x===G&&y===G&&!S.two))deco+=`<path d="M${x*C+17} ${y*C+33}q6.5-6 13 0t13 0" fill="none" stroke="#bfe2f4" stroke-width="2.4" stroke-linecap="round"/>`;
+  }
+  if(S.two)S.pl.forEach((p,i)=>{if(!(p.on||p.seat==='net')||p.gy===null)return;const yy=p.gy*C+C/2;deco+=flagStr(14,yy,P[i].c)+flagStr(W-30,yy,P[i].c)});
+  else deco+=islandStr(G*C+C/2,G*C+C/2);
+  const dg=el('g',{});dg.innerHTML=deco;
+  svg.append(cells,dg);
   gHints=el('g',{});gFences=el('g',{});gGhost=el('g',{});
   svg.append(gHints,gFences,gGhost);
   dots=P.map((p,i)=>{
     const g=el('g',{class:'dot'});
-    g.innerHTML=`<ellipse cx="2" cy="15" rx="17" ry="6" fill="#111318" opacity=".14"/><circle class="ring" r="25" stroke="${p.c}"/><circle r="19" fill="url(#g${i})"/><ellipse cx="-7" cy="-9" rx="6" ry="3.5" fill="#fff" opacity=".45" transform="rotate(-35 -7 -9)"/>`;
+    g.innerHTML=`<circle class="ring" r="27" stroke="${p.c}"/>${shipStr(p.c,p.d)}`;
     svg.appendChild(g);return g;
   });
 }
@@ -420,19 +440,18 @@ function fenceRect(o,x,y,cls){
 function drawGhost(){
   gGhost.innerHTML='';$('place').hidden=!(preview&&ptype!=='mouse');
   if(!preview||!human()||mode==='move')return;
-  const ok=canFence(S,preview.o,preview.x,preview.y),r=fenceRect(preview.o,preview.x,preview.y);
-  r.setAttribute('fill',ok?P[S.turn].c:'none');r.setAttribute('opacity',ok?.55:1);
-  if(!ok){r.setAttribute('stroke','#9ca3af');r.setAttribute('stroke-dasharray','6 5');r.setAttribute('stroke-width',2)}
+  const ok=canFence(S,preview.o,preview.x,preview.y);let r;
+  if(ok){r=barrels(preview.o,preview.x,preview.y,P[S.turn].c);r.setAttribute('opacity',.6)}
+  else{r=fenceRect(preview.o,preview.x,preview.y);r.setAttribute('fill','none');r.setAttribute('stroke','#6b8aa0');r.setAttribute('stroke-dasharray','6 5');r.setAttribute('stroke-width',2)}
   gGhost.appendChild(r);$('place').disabled=!ok;
 }
 function render(){
   const cur=S.turn,hm=human();
-  S.pl.forEach((p,i)=>{dots[i].style.display=p.on?'':'none';dots[i].style.transform=`translate(${p.x*C+C/2}px,${p.y*C+C/2}px)`;dots[i].classList.toggle('cur',i===cur&&S.win<0)});
+  S.pl.forEach((p,i)=>{dots[i].style.display=p.on?'':'none';dots[i].style.transform=`translate(${p.x*C+C/2}px,${p.y*C+C/2}px)${flipped()?' rotate(180deg)':''}`;dots[i].classList.toggle('cur',i===cur&&S.win<0)});
   gFences.innerHTML='';
   for(const o of'hv')for(const k in S[o]){
-    const[x,y]=k.split(',').map(Number),r=fenceRect(o,x,y,S.last===o+k?'pop':'');
-    r.setAttribute('fill',S[o][k]>=0?P[S[o][k]].c:'#aab0bb');
-    gFences.appendChild(r);
+    const[x,y]=k.split(',').map(Number);
+    gFences.appendChild(barrels(o,x,y,S[o][k]>=0?P[S[o][k]].c:null,S.last===o+k?'pop':''));
   }
   gHints.innerHTML='';
   if(S.puzzle)for(const[x,y]of bluePath())gHints.appendChild(el('circle',{cx:x*C+C/2,cy:y*C+C/2,r:6,fill:P[2].c,opacity:.35}));
@@ -462,7 +481,7 @@ function render(){
   else if(S.win>=0){const mine=S.pl[S.win].seat==='you'||(S.pl[S.win].seat==='net'&&S.win===net.me);
     if(!S.counted){S.counted=true;if(mine&&(game.kind==='solo'||game.kind==='room'))addWin()}
     w.style.setProperty('--pc',P[S.win].d);$('winT').textContent=label(S.win)+((mine&&(nHumans()===1||game.kind==='room'))?' win!':' wins!');
-    $('winP').textContent=S.resigned?'You resigned.':mine?(S.two?'Made it to the far side.':'Straight to the star.'):game.kind==='room'&&!net.host?'Waiting for the host to start a new game.':'They found the gap first.';$('again').textContent='Play again'}
+    $('winP').textContent=S.resigned?'You resigned.':mine?(S.two?'Reached the far shore.':'Found the treasure first.'):game.kind==='room'&&!net.host?'Waiting for the host to start a new game.':'They found a way through first.';$('again').textContent='Play again'}
 }
 
 let tt=null;
@@ -479,7 +498,7 @@ function nearFence(px,py,o){
 const same=(a,b)=>a&&b&&a.o===b.o&&a.x===b.x&&a.y===b.y;
 function tryFence(f){
   if(canFence(S,f.o,f.x,f.y))act({t:'f',...f});
-  else{S.note='A fence can\'t go there.';render()}
+  else{S.note='Barrels can\'t go there.';render()}
 }
 function setMode(m){if(!human())return;if(m!=='move'&&!S.pl[S.turn].f)return;mode=m;preview=null;S.note='';render()}
 svg.addEventListener('pointerdown',e=>{ptype=e.pointerType||'mouse'});
@@ -503,7 +522,7 @@ svg.addEventListener('click',e=>{
 $('place').onclick=()=>{if(preview&&human())tryFence(preview)};
 /* fence tray: tap to pick an orientation, or drag a fence straight onto the board */
 const fl=$('drag');
-function showFloat(o,x,y){const c=svg.getBoundingClientRect().width/N,w=o==='h'?2*c:c*.22,h=o==='h'?c*.22:2*c;
+function showFloat(o,x,y){const c=svg.getBoundingClientRect().width/N,w=o==='h'?2*c:c*.28,h=o==='h'?c*.28:2*c;fl.classList.toggle('v',o==='v');
   Object.assign(fl.style,{display:'block',width:w+'px',height:h+'px',transform:`translate(${x-w/2}px,${y-h/2}px)`})}
 function pieceDown(o,e){
   if(!human()||!S.pl[S.turn].f||e.button>0)return;
@@ -526,7 +545,7 @@ function dragEnd(e,cancel){
   if(cancel){preview=null;render();return}
   if(!d.moved){setMode(mode===d.o?'move':d.o);return}
   if(preview&&canFence(S,preview.o,preview.x,preview.y)){tryFence(preview);return}
-  S.note=preview?'A fence can\'t go there.':'';preview=null;mode='move';render();
+  S.note=preview?'Barrels can\'t go there.':'';preview=null;mode='move';render();
 }
 document.addEventListener('pointerup',e=>dragEnd(e,false));
 document.addEventListener('pointercancel',e=>dragEnd(e,true));
@@ -564,12 +583,12 @@ const MC={solo:['#f04452','#c81e2e','#fff'],multi:['#8b5cf6','#6236d1','#fff'],r
 const paint=(el,k)=>{const[c,d,t]=MC[k];el.style.setProperty('--tc',c);el.style.setProperty('--td',d);el.style.setProperty('--tt',t)};
 /* the home picture: a tilted 9x9 board mid-game */
 function boardArt(){
-  const c=60,M=9;let o=`<svg viewBox="-12 -12 564 564"><defs><radialGradient id="ab" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".35" stop-color="#2f7bf5"/><stop offset="1" stop-color="#1a56c4"/></radialGradient><radialGradient id="ar" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".35" stop-color="#f04452"/><stop offset="1" stop-color="#c81e2e"/></radialGradient></defs>
-  <rect x="-12" y="6" width="564" height="552" rx="40" fill="#d9dce2"/><rect x="-12" y="-12" width="564" height="552" rx="40" fill="#eceef2"/>`;
-  for(let y=0;y<M;y++)for(let x=0;x<M;x++){const f=y===0?tint(P[0].c,.16):y===M-1?tint(P[2].c,.16):'#fff';o+=`<rect x="${x*c+5}" y="${y*c+5}" width="${c-10}" height="${c-10}" rx="12" fill="${f}"/>`}
-  for(const[d,x,y,k]of[['h',2,3,2],['v',6,2,0],['h',6,5,0],['v',3,6,2],['h',5,7,2]]){const col=P[k].c;
-    o+=d==='h'?`<rect x="${(x-1)*c+4}" y="${y*c-8}" width="${2*c-8}" height="16" rx="8" fill="${col}"/>`:`<rect x="${x*c-8}" y="${(y-1)*c+4}" width="16" height="${2*c-8}" rx="8" fill="${col}"/>`}
-  for(const[x,y,id]of[[4,2,'ab'],[5,6,'ar']])o+=`<ellipse cx="${x*c+32}" cy="${y*c+48}" rx="20" ry="7" fill="#111318" opacity=".16"/><circle cx="${x*c+30}" cy="${y*c+30}" r="22" fill="url(#${id})"/>`;
+  const c=C,M=9;let o=`<svg viewBox="-12 -12 564 564"><rect x="-12" y="6" width="564" height="552" rx="40" fill="#8cc4e2"/><rect x="-12" y="-12" width="564" height="552" rx="40" fill="#a9d8f0"/>`;
+  for(let y=0;y<M;y++)for(let x=0;x<M;x++){const sand=y===0||y===M-1;o+=`<rect x="${x*c+4}" y="${y*c+4}" width="${c-8}" height="${c-8}" rx="10" fill="${sand?'#f6e2b3':'#e4f4fc'}"/>`;
+    if(!sand&&waveAt(x,y))o+=`<path d="M${x*c+17} ${y*c+33}q6.5-6 13 0t13 0" fill="none" stroke="#bfe2f4" stroke-width="2.4" stroke-linecap="round"/>`}
+  o+=flagStr(14,30,P[0].c)+flagStr(510,30,P[0].c)+flagStr(14,510,P[2].c)+flagStr(510,510,P[2].c);
+  for(const[d,x,y,k]of[['h',2,3,2],['v',6,2,0],['h',6,5,0],['v',3,6,2],['h',5,7,2]])o+=barrelsStr(d,x,y,P[k].c);
+  o+=`<g transform="translate(270 150) rotate(${-0})">${shipStr(P[2].c,P[2].d)}</g><g transform="translate(330 390)">${shipStr(P[0].c,P[0].d)}</g>`;
   return o+'</svg>';
 }
 function stats(){try{const v=JSON.parse(localStorage.getItem('fence-race-stats'));return v&&v.w>=0?v:{w:0}}catch(e){return{w:0}}}
@@ -580,7 +599,7 @@ function renderMenu(){
   const sv=solvedList(),w=stats().w,lv=1+Math.floor(w/3);
   $('lvl').innerHTML=`Level ${lv} <span><i style="width:${Math.round((w%3)/3*100)}%"></i></span>`;
   $('wins').innerHTML=TROPHY+w;
-  if(!$('stage').firstChild)$('stage').innerHTML=boardArt();
+  if(!$('stage').firstChild){$('stage').innerHTML=boardArt();$('meAv').innerHTML=`<svg viewBox="-26 -29 52 52">${shipStr(P[0].c,P[0].d)}</svg>`}
   const tiles=[['multi','Pass & play',''],['room','Room',''],['puzzle','Puzzle',`${sv.length}/3`]];
   $('modes').innerHTML=`<button class="cta" data-k="solo">Play online<small>Quick match with players</small></button>
   <div class="tiles">${tiles.map(([k,t,b])=>`<button class="tile" data-k="${k}"><span class="gl">${ICON[k]}</span>${t}${b?`<span class="badge">${b}</span>`:''}</button>`).join('')}</div>`;
@@ -589,12 +608,12 @@ function renderMenu(){
   if(!$('sheet').hidden)renderSheet();
 }
 function renderSheet(){
-  const g=pick,sv=solvedList(),goal=n=>n===2?'9×9 board · reach the far side':'11×11 board · race to the star';
+  const g=pick,sv=solvedList(),goal=n=>n===2?'9×9 sea · sail to the far shore':'11×11 sea · race to the treasure island';
   const D={
     solo:['Play online','Choose a match size',seg('b',[[1,'1 vs 1'],[2,'3 players'],[3,'4 players']],g.b)+`<p class="note">${goal(g.b+1)} · 2 min per move</p>`,'Find a match'],
     multi:['Pass & play','Everyone plays on this device',seg('h',[[2,'2 players'],[3,'3 players'],[4,'4 players']],g.h)+`<p class="note">${goal(g.h)} · 2 min per move</p>`,'Start game'],
     room:['Room',!net.ready?'Connecting…':'Play a friend anywhere',seg('rm',[['create','Create'],['join','Join']],g.rm)+(g.rm==='join'?`<input id="codeIn" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="4" placeholder="CODE" aria-label="Room code">`:`<p class="note">You'll get a 4-letter code to share</p>`),g.rm==='join'?'Join room':'Create room'],
-    puzzle:['Daily puzzle',`${sv.length}/3 solved today`,seg('p',PZ.map((z,i)=>[i,z.n+(sv.includes(i)?' ✓':'')]),g.p)+`<p class="note">Use ${PZ[g.p].k} fences to make Blue's route long enough</p>`,'Play puzzle']}[g.kind];
+    puzzle:['Daily puzzle',`${sv.length}/3 solved today`,seg('p',PZ.map((z,i)=>[i,z.n+(sv.includes(i)?' ✓':'')]),g.p)+`<p class="note">Drop ${PZ[g.p].k} rows of barrels to make Blue's route long enough</p>`,'Play puzzle']}[g.kind];
   $('shIc').innerHTML=ICON[g.kind];paint($('shIc'),g.kind);paint($('start'),g.kind);
   $('shT').textContent=D[0];$('shP').textContent=D[1];$('shBody').innerHTML=D[2];$('start').textContent=D[3];
   $('start').disabled=g.kind==='room'&&!net.ready;
@@ -693,7 +712,7 @@ function findMatch(){
   $('homeView').hidden=true;$('gameView').hidden=true;$('matchView').hidden=false;window.scrollTo(0,0);
   const g={...game},n=g.b+1,idx=n===2?[2]:n===3?[1,2]:[1,2,3],need=idx.length,t=Date.now();
   foundNames=[null,null,null,null];const got=[];
-  $('radar').classList.remove('done');$('mmCancel').hidden=false;
+  $('radarShip').innerHTML=shipStr(P[0].c,P[0].d);$('radar').classList.remove('done');$('mmCancel').hidden=false;
   $('mmT').textContent=need===1?'Finding an opponent':'Finding players';
   let newest=null;
   const slots=()=>{$('mmSlots').innerHTML=idx.map(i=>{const f=foundNames[i];return f?`<div class="slot found${f===newest?' new':''}" style="--pc:${P[i].c}"><span class="av"></span><div><b></b><span class="ct"></span></div><small class="ok">Joined</small></div>`:'<div class="slot wait"><span class="av"></span><div><b></b><span></span></div></div>'}).join('');
@@ -745,7 +764,7 @@ function roomView(code,host){
   game={...game,kind:'room'};seats=seatsFor(game);
   S={two:true,gen:0,seq:0,pl:[{x:4,y:8,gy:0,f:10,seat:'net',on:true},{x:0,y:0,gy:null,f:0,seat:'off',on:false},{x:4,y:0,gy:8,f:10,seat:'net',on:true},{x:0,y:0,gy:null,f:0,seat:'off',on:false}],h:{},v:{},turn:0,win:-1,last:null,note:''};
   N=9;G=4;W=N*C;showGame();build();hist=[];render();
-  if(host)waitBox('Room code',code,'Send this code to your friend. They open Fence Race, tap Room, then Join.',true);
+  if(host)waitBox('Room code',code,'Send this code to your friend. They open Pirate Race, tap Room, then Join.',true);
   else waitBox('Joining room',code,'Connecting to your friend…',false);
 }
 function enterRoom(code,host){leaveRoom();return net.room?enterClaudeRoom(code,host):enterPeerRoom(code,host)}
