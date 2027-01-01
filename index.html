@@ -158,28 +158,61 @@ h2{margin:0 0 10px;font-size:19px;font-weight:600;letter-spacing:-.01em}
 .clock{margin-left:2px;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--ink);font:600 13px/1.5 Inter,sans-serif;font-variant-numeric:tabular-nums}
 .clock.low{background:var(--ink);color:#fff;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:.55}}
-.match{max-width:520px;margin:0 auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px max(4vw,16px);text-align:center}
-.radar{position:relative;width:180px;height:180px;display:grid;place-items:center}
-.radar i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--line);animation:ping 2.4s ease-out infinite}
-.radar i:nth-child(2){animation-delay:.8s}.radar i:nth-child(3){animation-delay:1.6s}
-.radar.done i{animation:none;opacity:0}
-.radar svg{width:76px;height:76px;filter:drop-shadow(0 6px 8px rgba(17,19,24,.18))}
-@keyframes ping{0%{transform:scale(.35);opacity:1}100%{transform:scale(1);opacity:0}}
-.match h2{margin:0;font-size:clamp(28px,6vw,36px);line-height:1.05;letter-spacing:-.02em}
-.match p{margin:0;color:var(--mute);font-variant-numeric:tabular-nums}
-.slots{width:100%;display:flex;flex-direction:column;gap:10px}
-.slot{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--line);border-radius:16px;text-align:left;background:#fff}
-.slot .av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--pc);color:#fff;font:700 18px Outfit,sans-serif}
-.slot b{display:block;font:600 17px/1.2 Outfit,sans-serif}
-.slot span{color:var(--mute);font-size:14px}
-.slot.wait .av{background:var(--groove)}
-.slot.wait b{width:120px;height:14px;border-radius:7px;background:var(--groove)}
-.slot.wait span{display:block;width:70px;height:10px;margin-top:6px;border-radius:5px;background:var(--soft)}
-.slot.new{animation:join .4s ease-out}
-@keyframes join{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.slot .ok{margin-left:auto;color:var(--mute);font-size:13px}
+.match{position:relative;isolation:isolate;max-width:480px;margin:0 auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px 18px;text-align:center;overflow:hidden}
+body:has(#matchView:not([hidden])){background:#f4f6fa}
+.mmbg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(90% 55% at 50% 0%,#dfeaff 0,rgba(244,246,250,0) 70%)}
+.mmbg i{position:absolute;display:block;opacity:.5;animation:drift 9s ease-in-out infinite}
+.mmbg .m{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9 0,var(--c) 40%,var(--d) 100%)}
+.mmbg .w{width:56px;height:10px;border-radius:5px;background:var(--c)}
+.mmbg .w.v{width:10px;height:56px}
+@keyframes drift{50%{transform:translate(var(--dx,12px),-22px) rotate(var(--r,8deg))}}
+.live{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px #e6e9ef;color:var(--mute);font:500 13px Inter,sans-serif}
+.live b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.live i{width:8px;height:8px;border-radius:50%;background:#2f7bf5;box-shadow:0 0 0 0 rgba(47,123,245,.5);animation:beat 1.6s ease-out infinite}
+@keyframes beat{70%{box-shadow:0 0 0 7px rgba(47,123,245,0)}100%{box-shadow:0 0 0 0 rgba(47,123,245,0)}}
+.match h2{margin:4px 0 0;font:700 clamp(26px,7vw,32px)/1.1 Fredoka,sans-serif;letter-spacing:-.01em}
+.match h2 .dots::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.match p{margin:-8px 0 0;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+/* the arena: player cards facing off */
+.arena{position:relative;width:100%;display:grid;gap:12px;margin-top:6px}
+.arena.n2{grid-template-columns:1fr 1fr;column-gap:30px}
+.arena.n3{grid-template-columns:repeat(3,1fr);gap:8px}
+.arena.n4{grid-template-columns:1fr 1fr;column-gap:30px;row-gap:14px}
+.card{--pc:#2f7bf5;--pd:#1a56c4;position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:18px 8px 14px;border-radius:22px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.05),0 10px 26px rgba(16,24,40,.07)}
+.card .av{position:relative;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff9 0,var(--pc) 42%,var(--pd) 100%);color:#fff;font:700 26px Fredoka,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.2);box-shadow:0 5px 0 rgba(16,24,40,.08)}
+.arena.n3 .av{width:54px;height:54px;font-size:22px}
+.card b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 16px/1.25 Fredoka,sans-serif}
+.card small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute);font:400 12.5px/1.3 Inter,sans-serif}
+.card .tag{padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--pc) 14%,#fff);color:var(--pd);font:600 12px/1.6 Inter,sans-serif}
+.card.me::before{content:"YOU";position:absolute;top:-9px;left:50%;transform:translateX(-50%);padding:1px 9px;border-radius:999px;background:#111318;color:#fff;font:700 10.5px/1.7 Inter,sans-serif;letter-spacing:.08em}
+/* still searching: spinning ring and a reel of names */
+.card.wait .av{background:#f1f3f7;color:#b3bac6;box-shadow:none}
+.card.wait .av::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:3px solid transparent;border-top-color:#2f7bf5;border-right-color:#9cc0fb;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.reel{width:100%;height:20px;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.reel div{animation:reel var(--t,.9s) linear infinite}
+.reel span{display:block;height:20px;color:#9aa2af;font:600 15px/20px Fredoka,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes reel{to{transform:translateY(-50%)}}
+.card.wait small{width:60%;height:9px;margin-top:3px;border-radius:5px;background:linear-gradient(90deg,#eef0f4 0,#f8f9fb 50%,#eef0f4 100%);background-size:200% 100%;animation:shim 1.1s linear infinite}
+@keyframes shim{to{background-position:-200% 0}}
+.card.new{animation:land .5s cubic-bezier(.2,1.4,.4,1)}
+.card.new .av{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes land{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:none}}
+.vs{position:absolute;left:50%;top:50%;z-index:2;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;display:grid;place-items:center;background:#111318;color:#fff;font:700 16px Fredoka,sans-serif;box-shadow:0 0 0 5px #f4f6fa}
+.match.done .vs{background:#2f7bf5;animation:stamp .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{0%{transform:scale(1.8);opacity:0}100%{transform:none;opacity:1}}
+.match.done .card{box-shadow:0 0 0 2px color-mix(in srgb,var(--pc) 40%,transparent),0 10px 26px rgba(16,24,40,.08)}
+/* progress and tip */
+.mmbar{width:100%;height:8px;margin-top:4px;border-radius:4px;background:#e6e9ef;overflow:hidden}
+.mmbar i{display:block;width:0;height:100%;border-radius:4px;background:linear-gradient(90deg,#5b9bff,#2f7bf5);transition:width linear}
+.tip{display:flex;align-items:flex-start;gap:12px;width:100%;padding:14px 16px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1px #e6e9ef;text-align:left}
+.tip svg{flex:none;width:22px;height:22px;margin-top:1px}
+.tip b{display:block;font:600 14px/1.3 Fredoka,sans-serif}
+.tip span{display:block;margin-top:2px;color:var(--mute);font-size:13.5px;line-height:1.4}
+#mmCancel{border:0;background:transparent;color:var(--mute)}
 .match .btn{min-width:160px}
-@media(prefers-reduced-motion:reduce){.dot,.pop,.hint,.dot.cur .ring,.radar i,.slot.new,.clock.low,.sheet,.sheet-bg,.stage svg{transition:none;animation:none}}
+@media(prefers-reduced-motion:reduce){.dot,.pop,.hint,.dot.cur .ring,.mmbg i,.live i,.card.wait .av::after,.reel div,.card.new,.card.new .av,.vs,.card.wait small,.clock.low,.sheet,.sheet-bg,.stage svg{transition:none;animation:none}}
 </style>
 </head>
 <body>
@@ -206,10 +239,13 @@ h2{margin:0 0 10px;font-size:19px;font-weight:600;letter-spacing:-.01em}
   <button class="cta" id="start">Play</button>
 </div>
 <div class="match screen" id="matchView" hidden aria-live="polite">
-  <div class="radar" id="radar"><i></i><i></i><i></i><svg viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="mr" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".35" stop-color="#2f7bf5"/><stop offset="1" stop-color="#1a56c4"/></radialGradient></defs><circle cx="20" cy="20" r="18" fill="url(#mr)"/></svg></div>
+  <div class="mmbg" id="mmBg" aria-hidden="true"></div>
+  <span class="live"><i></i><b id="mmOn">12,480</b> playing now</span>
   <h2 id="mmT">Finding an opponent</h2>
   <p id="mmP">Searching · 0:00</p>
-  <div class="slots" id="mmSlots"></div>
+  <div class="arena" id="mmSlots"></div>
+  <div class="mmbar" aria-hidden="true"><i id="mmBar"></i></div>
+  <div class="tip" id="mmTip"></div>
   <button class="btn ghost" id="mmCancel">Cancel</button>
 </div>
 <div class="wrap screen" id="gameView" hidden>
@@ -713,23 +749,35 @@ function findMatch(){
   $('homeView').hidden=true;$('gameView').hidden=true;$('matchView').hidden=false;window.scrollTo(0,0);
   const g={...game},n=g.b+1,idx=n===2?[2]:n===3?[1,2]:[1,2,3],need=idx.length,t=Date.now();
   foundNames=[null,null,null,null];const got=[];
-  $('radar').classList.remove('done');$('mmCancel').hidden=false;
-  $('mmT').textContent=need===1?'Finding an opponent':'Finding players';
+  const mv=$('matchView');mv.classList.remove('done');$('mmCancel').hidden=false;
+  $('mmT').innerHTML=(need===1?'Finding an opponent':'Finding players')+'<span class="dots"></span>';
+  /* floating pieces in the background */
+  if(!$('mmBg').firstChild){let o='';for(let k=0;k<9;k++){const q=P[k%4],kind=k%3===0?'m':k%3===1?'w':'w v';
+    o+=`<i class="${kind}" style="--c:${q.c};--d:${q.d};left:${k%2?84+(k*7)%10:2+(k*5)%9}%;top:${6+(k*41)%84}%;--dx:${k%2?14:-14}px;--r:${k%2?10:-10}deg;animation-delay:-${k*1.3}s;animation-duration:${8+k%4*2}s"></i>`}$('mmBg').innerHTML=o}
+  let on=8200+Math.floor(Math.random()*7400);const showOn=()=>{$('mmOn').textContent=on.toLocaleString('en-US')};showOn();
+  const TIPS=[['Fences block everyone','Including you, so check your own path before you drop one.'],['Jump ahead','Standing face to face? Hop right over the other marble.'],['Save a few fences','The last few rows are where a well-placed fence wins games.'],['There is always a way','A fence can never close off every path to the goal.'],['Count the steps','The player with the shorter route is usually winning.']];
+  const tp=pickR(TIPS);$('mmTip').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" fill="#fde68a" stroke="#c98a00" stroke-width="1.6" stroke-linejoin="round"/></svg><div><b>Tip · ${tp[0]}</b><span>${tp[1]}</span></div>`;
+  const decoys=()=>{const a=[];for(let k=0;k<8;k++){const[,fs]=pickR(NAMES);a.push(pickR(fs))}return a.concat(a).map(x=>`<span>${x}</span>`).join('')};
+  const st=stats(),lv=1+Math.floor(st.w/3);
   let newest=null;
-  const slots=()=>{$('mmSlots').innerHTML=idx.map(i=>{const f=foundNames[i];return f?`<div class="slot found${f===newest?' new':''}" style="--pc:${P[i].c}"><span class="av"></span><div><b></b><span class="ct"></span></div><small class="ok">Joined</small></div>`:'<div class="slot wait"><span class="av"></span><div><b></b><span></span></div></div>'}).join('');
-    $('mmSlots').querySelectorAll('.slot.found').forEach((el,k)=>{const f=foundNames[idx.filter(i=>foundNames[i])[k]];el.querySelector('.av').textContent=f.n.replace(/[^A-Za-z]/g,'')[0].toUpperCase();el.querySelector('b').textContent=f.n;el.querySelector('.ct').textContent=f.country})};
+  const slots=()=>{const box=$('mmSlots');box.className='arena n'+(need+1);
+    box.innerHTML=`<div class="card me" style="--pc:${P[0].c};--pd:${P[0].d}"><span class="av">Y</span><b>You</b><small>Level ${lv}</small><span class="tag">Ready</span></div>`+
+    idx.map((i,k)=>{const f=foundNames[i];return f?`<div class="card found${f===newest?' new':''}" style="--pc:${P[i].c};--pd:${P[i].d}"><span class="av"></span><b></b><small class="ct"></small><span class="tag">Joined</span></div>`
+      :`<div class="card wait"><span class="av">?</span><div class="reel"><div style="--t:${.7+k*.15}s">${decoys()}</div></div><small></small></div>`}).join('')+(need!==2?'<span class="vs">VS</span>':'');
+    box.querySelectorAll('.card.found').forEach((el,k)=>{const f=foundNames[idx.filter(i=>foundNames[i])[k]];el.querySelector('.av').textContent=f.n.replace(/[^A-Za-z]/g,'')[0].toUpperCase();el.querySelector('b').textContent=f.n;el.querySelector('.ct').textContent=f.country})};
   slots();
-  const tick=()=>{$('mmP').textContent=(got.length<need?'Searching · ':'Starting game · ')+fmt(Math.floor((Date.now()-t)/1000))};tick();mmTick=setInterval(tick,500);
+  const tick=()=>{$('mmP').textContent=(got.length<need?'Searching · ':'Starting game · ')+fmt(Math.floor((Date.now()-t)/1000));if(Math.random()<.5){on+=Math.floor(Math.random()*7)-2;showOn()}};tick();mmTick=setInterval(tick,500);
   /* the whole wait, search to first move, is a random 1 to under 4 seconds */
-  const total=1000+Math.random()*2700,pause=Math.min(700,total*.3),span=total-pause-250;
+  const total=1000+Math.random()*2700,pause=Math.max(550,Math.min(850,total*.3)),span=total-pause-250;
   const times=idx.map(()=>250+Math.random()*span).sort((a,b)=>a-b);
+  const bar=$('mmBar');bar.style.transitionDuration='0s';bar.style.width='0';void bar.offsetWidth;bar.style.transitionDuration=total+'ms';bar.style.width='100%';
   times[need-1]=total-pause;
   idx.forEach((i,k)=>{
     const at=times[k];
     mmTimers.push(setTimeout(()=>{foundNames[i]=makeName(got);got.push(foundNames[i]);newest=foundNames[i];slots();
-      if(got.length===need){$('radar').classList.add('done');$('mmCancel').hidden=true;$('mmT').textContent=need===1?'Opponent found':'Players found';tick();
+      if(got.length===need){mv.classList.add('done');$('mmCancel').hidden=true;$('mmT').textContent=need===1?'Opponent found!':'Players found!';tick();
         mmTimers.push(setTimeout(()=>{stopMatch();newGame()},pause))}
-      else $('mmT').textContent=`Finding players · ${got.length}/${need}`;
+      else $('mmT').innerHTML=`Finding players · ${got.length}/${need}<span class="dots"></span>`;
     },at));
   });
 }
