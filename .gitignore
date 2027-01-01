@@ -1,2 +1,4 @@
 android/build/
 android/keystore/
+android/local.properties
+android/.gradle/

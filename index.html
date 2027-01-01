@@ -461,7 +461,7 @@ function act(a){
   else S.note=label(S.turn)+' had no move and passed.';
   if(S.puzzle){
     const d=allDists(S)[2];
-    if(d>=S.puzzle.target){S.win=0;markSolved(S.puzzle.idx)}
+    if(d>=S.puzzle.target){S.win=0;markSolved(S.puzzle.idx);adGames++}
     else if(!p.f)S.note='Out of fences. Undo or restart to try again.';
   }else if(S.win<0)S.turn=nextTurn(S.turn);
   S.seq=(S.seq||0)+1;if(game.kind==='room')netSend();
@@ -614,7 +614,7 @@ function render(){
   if(S.win>=0&&S.puzzle){w.style.setProperty('--pc',P[2].d);$('winT').textContent='Puzzle solved!';
     $('winP').textContent=`${P[2].name} now needs ${allDists(S)[2]} steps. ${solvedList().length}/3 solved today.`;$('again').textContent=S.puzzle.idx<2?'Next puzzle':'Play again'}
   else if(S.win>=0){const mine=S.pl[S.win].seat==='you'||(S.pl[S.win].seat==='net'&&S.win===net.me);
-    if(!S.counted){S.counted=true;if(game.kind==='solo'||game.kind==='room')recordGame(mine);if(game.kind==='solo')logRecent(mine)}
+    if(!S.counted){S.counted=true;adGames++;if(game.kind==='solo'||game.kind==='room')recordGame(mine);if(game.kind==='solo')logRecent(mine)}
     w.style.setProperty('--pc',P[S.win].d);$('winT').textContent=label(S.win)+((mine&&(nHumans()===1||game.kind==='room'))?' win!':' wins!');
     $('winP').textContent=S.timeout!=null?(label(S.timeout)==='You'?'You ran out of time.':label(S.timeout)+' ran out of time.'):S.resigned?'You resigned.':mine?(S.two?'Made it to the far side.':'Straight to the star.'):game.kind==='room'&&!net.host?'Waiting for the host to start a new game.':'They found the gap first.';$('again').textContent='Play again'}
 }
@@ -699,13 +699,22 @@ $('undo').onclick=undo;
 $('newg').onclick=()=>{
   if(game.kind==='room'){if(net.host)startRoomGame();return}
   if(game.kind==='solo'){
-    if(S.win>=0){findMatch();return}
+    if(S.win>=0){withAd(findMatch);return}
     if(!resignArm){resignArm=true;render();clearTimeout(resignT);resignT=setTimeout(()=>{resignArm=false;render()},3000);return}
     resignArm=false;clearTimeout(timer);const D=allDists(S);let w=-1;S.pl.forEach((q,i)=>{if(q.on&&q.seat==='bot'&&(w<0||D[i]<D[w]))w=i});
     S.win=w;S.resigned=true;render();return}
   newGame()};
-$('again').onclick=()=>{if(game.kind==='puzzle'&&S.win>=0&&game.p<2)game.p++;if(game.kind==='room'){if(net.host)startRoomGame();return}if(game.kind==='solo'){findMatch();return}newGame()};
-$('home').onclick=()=>{leaveRoom();openMenu()};
+$('again').onclick=()=>withAd(()=>{if(game.kind==='puzzle'&&S.win>=0&&game.p<2)game.p++;if(game.kind==='room'){if(net.host)startRoomGame();return}if(game.kind==='solo'){findMatch();return}newGame()});
+$('home').onclick=()=>{leaveRoom();S&&S.win>=0?withAd(openMenu):openMenu()};
+/* ---------- ads: only inside the Android app, which provides window.AndroidAds ---------- */
+const ADS=window.AndroidAds||null;let adGames=0,adLast=Date.now();
+function adBanner(on){if(ADS)try{ADS.setBanner(!!on)}catch(e){}}
+/* a full-screen ad between games: after every 2nd finished game, at most once every 3 minutes */
+function withAd(next){
+  if(ADS&&adGames>=2&&Date.now()-adLast>180000){let shown=false;try{shown=ADS.showInterstitial()}catch(e){}
+    if(shown){adGames=0;adLast=Date.now();let done=false;window.frAdClosed=()=>{if(done)return;done=true;window.frAdClosed=null;next()};setTimeout(()=>window.frAdClosed&&window.frAdClosed(),120000);return}}
+  next();
+}
 /* ---------- bottom navigation and its pages ---------- */
 let tab='play';
 $('bnav').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;renderTab();window.scrollTo(0,0)};
@@ -857,8 +866,8 @@ function renderSheet(){
 }
 function openSheet(k){pick.kind=k;renderSheet();$('sheet').hidden=$('sheetBg').hidden=false;(k==='room'&&pick.rm==='join'?$('codeIn'):$('start')).focus()}
 function closeSheet(){if($('sheet').hidden)return;$('sheet').hidden=$('sheetBg').hidden=true;const r=$('homeView').querySelector(`[data-k="${pick.kind}"]`);if(r)r.focus()}
-function showGame(){menuOpen=false;$('homeView').hidden=true;$('matchView').hidden=true;$('gameView').hidden=false}
-function openMenu(){if(S&&S.clk&&!S.puzzle&&!menuOpen)turnUsed();clearTimeout(timer);stopMatch();menuOpen=true;$('sheet').hidden=$('sheetBg').hidden=true;$('matchView').hidden=true;pick={...game};renderMenu();$('gameView').hidden=true;$('homeView').hidden=false;window.scrollTo(0,0)}
+function showGame(){adBanner(false);menuOpen=false;$('homeView').hidden=true;$('matchView').hidden=true;$('gameView').hidden=false}
+function openMenu(){adBanner(true);if(S&&S.clk&&!S.puzzle&&!menuOpen)turnUsed();clearTimeout(timer);stopMatch();menuOpen=true;$('sheet').hidden=$('sheetBg').hidden=true;$('matchView').hidden=true;pick={...game};renderMenu();$('gameView').hidden=true;$('homeView').hidden=false;window.scrollTo(0,0)}
 function closeMenu(){showGame();tLast=Date.now();render();schedule()}
 $('homeView').addEventListener('click',e=>{const c=e.target.closest('[data-k]');if(c)openSheet(c.dataset.k)});
 $('shBody').addEventListener('click',e=>{
@@ -879,7 +888,7 @@ $('start').onclick=()=>{
   newGame();
 };
 $('back').onclick=closeMenu;
-$('change').onclick=()=>{leaveRoom();openMenu()};
+$('change').onclick=()=>{leaveRoom();withAd(openMenu)};
 
 /* ---------- game clock: each player has 5 minutes for the whole game, used only on their own turns ---------- */
 const BANK=300000;let tKey='',tUsed=0,tLast=0,resignArm=false,resignT=null;
@@ -957,7 +966,7 @@ function makeName(avoid){
 }
 let foundNames=[null,null,null,null],mmTimers=[],mmTick=null;
 function stopMatch(){mmTimers.forEach(clearTimeout);mmTimers=[];clearInterval(mmTick);mmTick=null}
-function findMatch(){
+function findMatch(){adBanner(false);
   stopMatch();clearTimeout(timer);menuOpen=true;resignArm=false;
   $('homeView').hidden=true;$('gameView').hidden=true;$('matchView').hidden=false;window.scrollTo(0,0);
   const g={...game},n=g.b+1,idx=n===2?[2]:n===3?[1,2]:[1,2,3],need=idx.length,t=Date.now();

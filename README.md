@@ -35,4 +35,8 @@ A fully themed pirate version of the same game is kept in `pirate.html`, with it
 
 ## Android app
 
-`dist/FenceRace.apk` is the game as an Android app: the same page in a full-screen WebView, with its fonts bundled so it works offline (quick match, pass & play and puzzles; rooms need internet). Rebuild it with `ANDROID_HOME=/path/to/sdk android/build-apk.sh` (needs a JDK and the SDK's build-tools 35.0.0 and platforms;android-34). The signing key is created on the first build in `android/keystore/` and is not in git: keep it to ship updates that install over the old app.
+`dist/FenceRace.apk` is the game as an Android app: the same page in a full-screen WebView, with its fonts bundled so it works offline (quick match, pass & play and puzzles; rooms need internet).
+
+**Ads (AdMob).** The app shows a banner under the home pages (never during a game) and a full-screen ad between games: after every 2nd finished game, at most once every 3 minutes, only when you leave the end screen. Users in the EEA and UK see Google's consent form first. The ad IDs are in `android/gradle.properties`; the app and full-screen (interstitial) units are the real ones; the banner stays off until a banner unit ID is added there. The web version has no ads.
+
+Rebuild with `ANDROID_HOME=/path/to/sdk android/build-apk.sh` (needs JDK 17+, Gradle 8.9+ and the SDK's platforms;android-34). The signing key is created on the first build in `android/keystore/` and is not in git: keep it to ship updates that install over the old app.
