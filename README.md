@@ -27,7 +27,7 @@ Both players need to open the same copy: two people on Claude, or two people on 
 
 ## Turn timer
 
-Every match gives each move 2 minutes (`TURN` in `index.html`). When time runs out, the game makes a step toward the goal for that player. In quick match you can resign; Undo is off there.
+Each player has 5 minutes for the whole game (`BANK` in `index.html`), like a chess clock: it runs only on your own turns and never resets. Run out and you lose; with 3 or 4 players, whoever is closest to their goal wins. In quick match you can resign; Undo is off there.
 
 ## Pirate theme (set aside)
 

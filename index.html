@@ -145,6 +145,10 @@ h2{margin:0 0 10px;font-size:19px;font-weight:600;letter-spacing:-.01em}
 .btn.ghost{background:#fff}
 @media(max-width:860px){.frame,.bar,header{width:100%}}
 .who{display:flex;flex-wrap:wrap;gap:8px}
+.who.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.who.grid .chip{min-width:0;gap:6px;padding:6px 8px 6px 10px;font-size:14px}
+.who.grid .chip .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who.grid .clock{margin-left:0}
 .chip{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border:1px solid transparent;border-radius:12px;background:var(--soft);font-size:15px;font-weight:600;transition:background .15s,box-shadow .15s}
 .chip.cur{background:#fff;border-color:var(--pc);box-shadow:0 0 0 3px color-mix(in srgb,var(--pc) 20%,transparent)}
 .chip .sw{width:12px;height:12px;border-radius:50%;background:var(--pc)}
@@ -352,13 +356,13 @@ function newGame(){
   const n=seats.filter(s=>s!=='off').length,f=n===2?10:n===3?8:6,two=n===2;
   N=two?9:11;G=(N-1)/2;W=N*C;
   const start=two?[[G,N-1],null,[G,0],null]:[[0,0],[N-1,0],[N-1,N-1],[0,N-1]];
-  S={two,gen:(S&&S.gen||0)+1,seq:0,pl:seats.map((s,i)=>({x:start[i]?start[i][0]:0,y:start[i]?start[i][1]:0,gy:two&&start[i]?N-1-start[i][1]:null,f,seat:s,on:s!=='off'})),h:{},v:{},turn:seats.findIndex(s=>s!=='off'),win:-1,last:null,note:''};
+  S={two,gen:(S&&S.gen||0)+1,seq:0,pl:seats.map((s,i)=>({x:start[i]?start[i][0]:0,y:start[i]?start[i][1]:0,gy:two&&start[i]?N-1-start[i][1]:null,f,seat:s,on:s!=='off'})),h:{},v:{},turn:seats.findIndex(s=>s!=='off'),win:-1,last:null,note:'',clk:[BANK,BANK,BANK,BANK]};
   if(game.kind==='solo'){S.names=foundNames.slice();const on=[0,1,2,3].filter(i=>S.pl[i].on);S.turn=on[Math.floor(Math.random()*on.length)];if(S.turn!==0)S.note=label(S.turn)+' goes first.'}
   build();hist=[];mode='move';preview=null;render();schedule();
 }
 function nextTurn(t){do t=(t+1)%4;while(!S.pl[t].on);return t}
 function act(a){
-  hist.push(clone(S));
+  hist.push(clone(S));spend();
   const p=S.pl[S.turn];S.note='';
   if(a.t==='m'){p.x=a.x;p.y=a.y;S.last=null;if(isGoal(S,S.turn,a.x,a.y))S.win=S.turn}
   else if(a.t==='f'){S[a.o][key(a.x,a.y)]=S.turn;p.f--;S.last=a.o+key(a.x,a.y)}
@@ -501,7 +505,8 @@ function render(){
   $('modeT').textContent=modeText(game);
   if(S.puzzle){const d=allDists(S)[2],t=S.puzzle.target;
     $('who').innerHTML=`<div class="chip" style="--pc:${P[2].c}"><span class="sw"></span>${P[2].name}'s route<small>${d} steps</small></div><div class="chip cur" style="--pc:${d>=t?'#111318':P[0].c}">Goal<small>${t}+ steps</small></div>`}
-  else $('who').innerHTML=S.pl.map((q,i)=>q.on?`<div class="chip${i===cur&&S.win<0?' cur':''}" style="--pc:${P[i].c}"><span class="sw"></span>${label(i)}<small><i></i>${q.f}</small>${i===cur&&S.win<0?'<span class="clock"></span>':''}</div>`:'').join('');
+  else $('who').innerHTML=S.pl.map((q,i)=>q.on?`<div class="chip${i===cur&&S.win<0?' cur':''}" style="--pc:${P[i].c}"><span class="sw"></span><span class="nm">${label(i)}</span><small><i></i>${q.f}</small>${S.clk?`<span class="clock" data-i="${i}"></span>`:''}</div>`:'').join('');
+  $('who').classList.toggle('grid',!S.puzzle&&S.pl.filter(q=>q.on).length>2);syncClock();
   if(S.note){toast(S.note);S.note=''}
   $('tray').style.setProperty('--pc',P[cur].c);$('drag').style.setProperty('--pc',P[cur].c);
   $('fCount').textContent=p.on||S.puzzle?p.f:0;
@@ -517,7 +522,7 @@ function render(){
   else if(S.win>=0){const mine=S.pl[S.win].seat==='you'||(S.pl[S.win].seat==='net'&&S.win===net.me);
     if(!S.counted){S.counted=true;if(mine&&(game.kind==='solo'||game.kind==='room'))addWin()}
     w.style.setProperty('--pc',P[S.win].d);$('winT').textContent=label(S.win)+((mine&&(nHumans()===1||game.kind==='room'))?' win!':' wins!');
-    $('winP').textContent=S.resigned?'You resigned.':mine?(S.two?'Made it to the far side.':'Straight to the star.'):game.kind==='room'&&!net.host?'Waiting for the host to start a new game.':'They found the gap first.';$('again').textContent='Play again'}
+    $('winP').textContent=S.timeout!=null?(label(S.timeout)==='You'?'You ran out of time.':label(S.timeout)+' ran out of time.'):S.resigned?'You resigned.':mine?(S.two?'Made it to the far side.':'Straight to the star.'):game.kind==='room'&&!net.host?'Waiting for the host to start a new game.':'They found the gap first.';$('again').textContent='Play again'}
 }
 
 let tt=null;
@@ -594,7 +599,7 @@ for(const[id,o]of[['fH','h'],['fV','v']]){
 function undo(){
   if(game.kind==='room')return;
   let i=hist.length-1;while(i>=0&&hist[i].pl[hist[i].turn].seat!=='you')i--;
-  if(i<0)return;clearTimeout(timer);S=hist[i];hist.length=i;S.last=null;S.note='';mode='move';preview=null;render();schedule();
+  if(i<0)return;clearTimeout(timer);spend();const c=S.clk&&S.clk.slice();S=hist[i];if(c)S.clk=c;hist.length=i;S.last=null;S.note='';mode='move';preview=null;render();schedule();
 }
 $('undo').onclick=undo;
 $('newg').onclick=()=>{
@@ -647,8 +652,8 @@ function renderMenu(){
 function renderSheet(){
   const g=pick,sv=solvedList(),goal=n=>n===2?'9×9 board · reach the far side':'11×11 board · race to the star';
   const D={
-    solo:['Play online','Choose a match size',seg('b',[[1,'1 vs 1'],[2,'3 players'],[3,'4 players']],g.b)+`<p class="note">${goal(g.b+1)} · 2 min per move</p>`,'Find a match'],
-    multi:['Pass & play','Everyone plays on this device',seg('h',[[2,'2 players'],[3,'3 players'],[4,'4 players']],g.h)+`<p class="note">${goal(g.h)} · 2 min per move</p>`,'Start game'],
+    solo:['Play online','Choose a match size',seg('b',[[1,'1 vs 1'],[2,'3 players'],[3,'4 players']],g.b)+`<p class="note">${goal(g.b+1)} · 5 min each</p>`,'Find a match'],
+    multi:['Pass & play','Everyone plays on this device',seg('h',[[2,'2 players'],[3,'3 players'],[4,'4 players']],g.h)+`<p class="note">${goal(g.h)} · 5 min each</p>`,'Start game'],
     room:['Room',!net.ready?'Connecting…':'Play a friend anywhere',seg('rm',[['create','Create'],['join','Join']],g.rm)+(g.rm==='join'?`<input id="codeIn" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="4" placeholder="CODE" aria-label="Room code">`:`<p class="note">You'll get a 4-letter code to share</p>`),g.rm==='join'?'Join room':'Create room'],
     puzzle:['Daily puzzle',`${sv.length}/3 solved today`,seg('p',PZ.map((z,i)=>[i,z.n+(sv.includes(i)?' ✓':'')]),g.p)+`<p class="note">Use ${PZ[g.p].k} fences to make ${P[2].name}'s route long enough</p>`,'Play puzzle']}[g.kind];
   $('shIc').innerHTML=ICON[g.kind];paint($('shIc'),g.kind);paint($('start'),g.kind);
@@ -659,8 +664,8 @@ function renderSheet(){
 function openSheet(k){pick.kind=k;renderSheet();$('sheet').hidden=$('sheetBg').hidden=false;(k==='room'&&pick.rm==='join'?$('codeIn'):$('start')).focus()}
 function closeSheet(){if($('sheet').hidden)return;$('sheet').hidden=$('sheetBg').hidden=true;const r=$('homeView').querySelector(`[data-k="${pick.kind}"]`);if(r)r.focus()}
 function showGame(){menuOpen=false;$('homeView').hidden=true;$('matchView').hidden=true;$('gameView').hidden=false}
-function openMenu(){clearTimeout(timer);stopMatch();menuOpen=true;$('sheet').hidden=$('sheetBg').hidden=true;$('matchView').hidden=true;pick={...game};renderMenu();$('gameView').hidden=true;$('homeView').hidden=false;window.scrollTo(0,0)}
-function closeMenu(){showGame();tKey='';render();schedule()}
+function openMenu(){if(S&&S.clk&&!S.puzzle&&!menuOpen)turnUsed();clearTimeout(timer);stopMatch();menuOpen=true;$('sheet').hidden=$('sheetBg').hidden=true;$('matchView').hidden=true;pick={...game};renderMenu();$('gameView').hidden=true;$('homeView').hidden=false;window.scrollTo(0,0)}
+function closeMenu(){showGame();tLast=Date.now();render();schedule()}
 $('homeView').addEventListener('click',e=>{const c=e.target.closest('[data-k]');if(c)openSheet(c.dataset.k)});
 $('shBody').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -682,22 +687,36 @@ $('start').onclick=()=>{
 $('back').onclick=closeMenu;
 $('change').onclick=()=>{leaveRoom();openMenu()};
 
-/* ---------- turn clock: every match gives each move a time limit ---------- */
-const TURN=120;let tKey='',t0=0,resignArm=false,resignT=null;
+/* ---------- game clock: each player has 5 minutes for the whole game, used only on their own turns ---------- */
+const BANK=300000;let tKey='',tUsed=0,tLast=0,resignArm=false,resignT=null;
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const localTurn=()=>S&&S.win<0&&!S.puzzle&&(S.pl[S.turn].seat==='you'||(S.pl[S.turn].seat==='net'&&S.turn===net.me&&net.live));
+const clockLive=()=>!menuOpen&&S&&S.win<0&&!S.puzzle&&S.clk&&!$('gameView').hidden&&!(game.kind==='room'&&!net.live);
+/* time used on the current turn; it only counts while the game is on screen */
+function turnUsed(){
+  const k=(S.gen||0)+':'+(S.seq||0)+':'+S.turn,now=Date.now();
+  if(k!==tKey){tKey=k;tUsed=0;tLast=now}
+  if(clockLive())tUsed+=now-tLast;tLast=now;
+  return tUsed;
+}
+const timeLeft=i=>S.clk?Math.max(0,S.clk[i]-(i===S.turn&&S.win<0?turnUsed():0)):BANK;
+function spend(){if(!S||!S.clk||S.puzzle||S.win>=0)return;const u=turnUsed();S.clk[S.turn]=Math.max(0,S.clk[S.turn]-u);tUsed=0}
 function syncClock(){
-  if(!S||S.puzzle)return;
-  const k=(S.gen||0)+':'+(S.seq||0)+':'+S.turn;if(k!==tKey){tKey=k;t0=Date.now()}
-  const left=Math.max(0,TURN-Math.floor((Date.now()-t0)/1000)),c=document.querySelector('#who .clock');
-  if(c){c.textContent=fmt(left);c.classList.toggle('low',left<=20)}
-  return left;
+  if(!S||S.puzzle||!S.clk)return BANK;
+  let cur=BANK;
+  document.querySelectorAll('#who .clock').forEach(c=>{const i=+c.dataset.i,l=timeLeft(i),sec=Math.ceil(l/1000);c.textContent=fmt(sec);c.classList.toggle('low',i===S.turn&&S.win<0&&sec<=30);if(i===S.turn)cur=l});
+  return S.win<0?timeLeft(S.turn):cur;
+}
+function timeOut(){
+  const out=S.turn;S.clk[out]=0;S.timeout=out;
+  const D=allDists(S);let w=-1;S.pl.forEach((q,i)=>{if(q.on&&i!==out&&(w<0||D[i]<D[w]))w=i});
+  S.win=w;S.seq=(S.seq||0)+1;if(game.kind==='room')netSend();
+  clearTimeout(timer);mode='move';preview=null;render();
 }
 setInterval(()=>{
-  if(menuOpen||!S||S.win>=0||S.puzzle||$('gameView').hidden)return;
-  if(game.kind==='room'&&!net.live)return;
+  if(!S||S.puzzle||!S.clk||$('gameView').hidden)return;
   const left=syncClock();
-  if(left===0&&localTurn()){const nm=label(S.turn);act(autoMove(S,S.turn));toast(nm==='You'?'Time\'s up. A move was made for you.':'Time\'s up for '+nm+'. A move was made.')}
+  if(clockLive()&&left<=0&&(localTurn()||S.pl[S.turn].seat==='bot'))timeOut();
 },250);
 
 /* ---------- quick match: the search screen and opponent names ---------- */
@@ -789,7 +808,7 @@ const newCode=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=
 function waitBox(title,code,msg,canCopy){$('waitT').textContent=title;$('waitC').textContent=code;$('waitP').textContent=msg;$('copy').hidden=!canCopy;$('wait').classList.add('show')}
 function startRoomGame(){game.kind='room';seats=seatsFor(game);
   const g=(S&&S.gen||0)+1;N=9;G=4;W=N*C;
-  S={two:true,gen:g,seq:0,pl:[{x:G,y:N-1,gy:0,f:10,seat:'net',on:true},{x:0,y:0,gy:null,f:0,seat:'off',on:false},{x:G,y:0,gy:N-1,f:10,seat:'net',on:true},{x:0,y:0,gy:null,f:0,seat:'off',on:false}],h:{},v:{},turn:0,win:-1,last:null,note:''};
+  S={two:true,gen:g,seq:0,pl:[{x:G,y:N-1,gy:0,f:10,seat:'net',on:true},{x:0,y:0,gy:null,f:0,seat:'off',on:false},{x:G,y:0,gy:N-1,f:10,seat:'net',on:true},{x:0,y:0,gy:null,f:0,seat:'off',on:false}],h:{},v:{},turn:0,win:-1,last:null,note:'',clk:[BANK,BANK,BANK,BANK]};
   build();hist=[];mode='move';preview=null;net.live=true;$('wait').classList.remove('show');render();netSend()}
 function netSend(){if(!net.r)return;Promise.resolve().then(()=>net.r.send({S:{...S,note:''}})).catch(e=>{if(e&&e.code==='not_permitted'&&!net.warned){net.warned=true;toast('The owner needs to give you Contributor access to play in rooms.')}})}
 /* everything heard from the room is untrusted: rebuild a clean state from it */
@@ -802,7 +821,8 @@ function cleanState(x){
     pl.push(on?{x:q.x,y:q.y,gy:i===0?0:8,f:q.f,seat:'net',on:true}:{x:0,y:0,gy:null,f:0,seat:'off',on:false})}
   const fz=o=>{const out={};if(o&&typeof o==='object')for(const k in o){if(/^[1-8],[1-8]$/.test(k)&&(o[k]===0||o[k]===2))out[k]=o[k]}return out};
   const last=typeof x.last==='string'&&/^[hv][1-8],[1-8]$/.test(x.last)?x.last:null;
-  return{two:true,gen:x.gen,seq:x.seq,pl,h:fz(x.h),v:fz(x.v),turn:x.turn,win:x.win,last,note:''};
+  const clk=Array.isArray(x.clk)&&x.clk.length===4&&x.clk.every(v=>Number.isFinite(v)&&v>=0&&v<=BANK)?x.clk.map(Math.round):[BANK,BANK,BANK,BANK];
+  const out={two:true,gen:x.gen,seq:x.seq,pl,h:fz(x.h),v:fz(x.v),turn:x.turn,win:x.win,last,note:'',clk};if(x.timeout===0||x.timeout===2)out.timeout=x.timeout;return out;
 }
 function receive(m){
   const x=cleanState(m.data&&m.data.S);if(!x)return;
