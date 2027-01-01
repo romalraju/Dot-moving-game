@@ -32,3 +32,7 @@ Each player has 5 minutes for the whole game (`BANK` in `index.html`), like a ch
 ## Pirate theme (set aside)
 
 A fully themed pirate version of the same game is kept in `pirate.html`, with its painted art in `assets/`. It is not the current design; open `pirate.html` to see it.
+
+## Android app
+
+`dist/FenceRace.apk` is the game as an Android app: the same page in a full-screen WebView, with its fonts bundled so it works offline (quick match, pass & play and puzzles; rooms need internet). Rebuild it with `ANDROID_HOME=/path/to/sdk android/build-apk.sh` (needs a JDK and the SDK's build-tools 35.0.0 and platforms;android-34). The signing key is created on the first build in `android/keystore/` and is not in git: keep it to ship updates that install over the old app.
