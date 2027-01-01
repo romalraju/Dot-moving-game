@@ -720,12 +720,15 @@ function findMatch(){
     $('mmSlots').querySelectorAll('.slot.found').forEach((el,k)=>{const f=foundNames[idx.filter(i=>foundNames[i])[k]];el.querySelector('.av').textContent=f.n.replace(/[^A-Za-z]/g,'')[0].toUpperCase();el.querySelector('b').textContent=f.n;el.querySelector('.ct').textContent=f.country})};
   slots();
   const tick=()=>{$('mmP').textContent=(got.length<need?'Searching · ':'Starting game · ')+fmt(Math.floor((Date.now()-t)/1000))};tick();mmTick=setInterval(tick,500);
-  let at=0;
+  /* the whole wait, search to first move, is a random 1 to under 4 seconds */
+  const total=1000+Math.random()*2700,pause=Math.min(700,total*.3),span=total-pause-250;
+  const times=idx.map(()=>250+Math.random()*span).sort((a,b)=>a-b);
+  times[need-1]=total-pause;
   idx.forEach((i,k)=>{
-    at+=k===0?2200+Math.random()*4800:900+Math.random()*3200;
+    const at=times[k];
     mmTimers.push(setTimeout(()=>{foundNames[i]=makeName(got);got.push(foundNames[i]);newest=foundNames[i];slots();
       if(got.length===need){$('radar').classList.add('done');$('mmCancel').hidden=true;$('mmT').textContent=need===1?'Opponent found':'Players found';tick();
-        mmTimers.push(setTimeout(()=>{stopMatch();newGame()},1800))}
+        mmTimers.push(setTimeout(()=>{stopMatch();newGame()},pause))}
       else $('mmT').textContent=`Finding players · ${got.length}/${need}`;
     },at));
   });
