@@ -356,7 +356,7 @@ body:has(#gameView:not([hidden])) .sc-cloud1,body:has(#gameView:not([hidden])) .
 #gameView header{grid-template-columns:52px 1fr 52px;gap:6px}
 #gameView header .logo-h{width:min(100%,150px)}
 #gameView .gearbtn{width:52px;height:30px;filter:none;opacity:.9}#gameView .gearbtn img{width:20px}
-#gameView .main{gap:10px}
+#gameView .main{gap:18px}
 #gameView .frame{margin-top:0}
 /* small, quiet player bar */
 #gameView .who{gap:5px}
@@ -373,14 +373,36 @@ body:has(#gameView:not([hidden])) .sc-cloud1,body:has(#gameView:not([hidden])) .
 #gameView .piece[aria-pressed=true]{transform:translateY(-2px);box-shadow:0 0 0 2px #fff,0 0 0 5px var(--pc)}
 #gameView .cnt{width:58px;height:48px;font-size:26px;-webkit-text-stroke:4.5px var(--tar)}
 #gameView .ctrl{gap:8px}
-#gameView .ctrl .btn{flex:0 1 150px;min-height:42px;margin-top:0;font-size:16px}
+#gameView .ctrl .btn{flex:1 1 0;min-width:0;max-width:160px;min-height:42px;margin-top:0;font-size:16px;padding:0 10px}
 #gameView #newg{border-width:0 21px 0 23px;font-size:17px;-webkit-text-stroke:4px #5a0c0c;min-height:44px;gap:6px}
 #gameView #newg img{width:30px}
 #gameView .btn.go{border-width:0 20px 0 22px;min-height:42px}
 @media(max-width:480px){#gameView{padding-left:10px;padding-right:10px}#gameView .chip b{max-width:62px}#gameView .chip small img{display:none}
   body:has(#gameView:not([hidden])) .sc-cannon,body:has(#gameView:not([hidden])) .sc-chest,body:has(#gameView:not([hidden])) .sc-coin1,body:has(#gameView:not([hidden])) .sc-coin2,body:has(#gameView:not([hidden])) .sc-wave{display:none}}
 @media(min-width:601px){#gameView .piece{width:108px;height:56px}#gameView #fV,#gameView #fV[aria-pressed=true]{width:98px}#gameView .cnt{width:68px;height:56px;font-size:30px}}
-@media(prefers-reduced-motion:reduce){.dot,.pop,.hint,.dot.cur .ring,.radar i,.slot.new,.clock.low,.sheet,.sheet-bg,.stage svg{transition:none;animation:none}}
+/* ================= PLAY SPACE: slim rim, big squares, clear turns ================= */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#gameView header{grid-template-columns:44px 1fr 44px}
+#gameView header p{display:none}
+#gameView .gearbtn{width:44px;height:30px}
+.turn{justify-self:center;display:flex;align-items:center;gap:8px;max-width:100%;padding:6px 14px 6px 8px;border-radius:999px;background:rgba(18,40,70,.55);color:#fff;font:500 14px/1.2 Fredoka,sans-serif;white-space:nowrap;overflow:hidden}
+.turn span{overflow:hidden;text-overflow:ellipsis}.turn b{font-weight:700}
+.turn i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--pc);box-shadow:0 0 0 2px #fff}
+.turn i.wait{animation:blink 1s ease-in-out infinite}
+#gameView .frame{width:min(100%,max(300px,calc(100vh - 250px)));background:linear-gradient(180deg,#b06a2c,#7f4517);padding:6px;border-radius:20px;
+  box-shadow:0 0 0 3px #2a1608,0 6px 0 3px #2a1608,inset 0 2px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.25)}
+#gameView .felt{margin:0;width:auto;border-radius:14px;overflow:hidden;background:#1d8fd8;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+#gameView .win{inset:-3px;border-radius:22px}
+#gameView .bar{width:min(100%,max(300px,calc(100vh - 250px)))}
+#gameView header{width:min(100%,max(300px,calc(100vh - 250px)))}
+/* the tray stays readable on the other player's turn */
+#gameView .piece:disabled{opacity:.9;filter:saturate(.55) brightness(.92);transform:none;box-shadow:none}
+#gameView .piece[aria-pressed=true]{transform:translateY(-3px);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--pc),0 6px 14px rgba(0,0,0,.35)}
+/* move hints that read at a glance */
+.hint{animation:hintp 1.1s ease-in-out infinite alternate}
+@keyframes hintp{from{opacity:.75}to{opacity:1}}
+@media(max-width:480px){#gameView{padding-left:6px;padding-right:6px}.turn{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.turn i.wait,.dot,.pop,.hint,.dot.cur .ring,.radar i,.slot.new,.clock.low,.sheet,.sheet-bg,.stage svg{transition:none;animation:none}}
 </style>
 </head>
 <body>
@@ -413,7 +435,8 @@ body:has(#gameView:not([hidden])) .sc-cloud1,body:has(#gameView:not([hidden])) .
 <div class="wrap screen" id="gameView" hidden>
   <header>
     <button class="gearbtn" id="home" aria-label="Menu"><img src="assets/gear.webp" alt=""></button>
-    <h1 class="logo-h"><img class="logo-img" src="assets/logo.webp" alt="Pirate Race" width="648" height="230"></h1>
+    <h1 class="vh">Pirate Race</h1>
+    <div class="turn" id="turnT" role="status" aria-live="polite"></div>
     <p id="modeT"></p>
   </header>
   <section class="main">
@@ -615,11 +638,12 @@ const A=n=>'assets/'+n+'.webp';
 const SHIP=['ship_red','ship_yellow','ship_blue','ship_purple'];
 const shipImg=(i,sz)=>`<image href="${A(SHIP[i])}" x="${-sz/2}" y="${-sz/2-5}" width="${sz}" height="${sz}"/>`;
 /* a row of three barrels (or rocks for a puzzle's fixed reefs) covering two squares */
-function barrelsStr(o,x,y,col){
+function barrelsStr(o,x,y,col){ /* col: owner index, null for a rock, '' for plain wood */
   const L=2*C-6,bl=L/3,st=(o==='h'?(x-1)*C:(y-1)*C)+3;let out='';
   for(let k=0;k<3;k++){const m=st+bl/2+k*bl;
     if(col===null){const cx=o==='h'?m:x*C,cy=o==='h'?y*C:m;out+=`<g transform="translate(${cx} ${cy})"><ellipse rx="${bl/2+1}" ry="${13+(k%2)*2}" fill="#7d8896" stroke="#3f4752" stroke-width="2.5"/><ellipse cx="-4" cy="-5" rx="${bl/5}" ry="4" fill="#fff" opacity=".35"/></g>`;continue}
-    out+=o==='h'?`<image href="${A('barrel_h')}" x="${m-21}" y="${y*C-16}" width="42" height="32"/>`:`<image href="${A('barrel_v')}" x="${x*C-16}" y="${m-21}" width="32" height="42"/>`}
+    const f=A('barrel_'+o+(typeof col==='number'?'_'+col:''));
+    out+=o==='h'?`<image href="${f}" x="${m-22}" y="${y*C-17}" width="44" height="34"/>`:`<image href="${f}" x="${x*C-17}" y="${m-22}" width="34" height="44"/>`}
   return out;
 }
 function barrels(o,x,y,col,cls){const g=el('g',{class:cls||''});g.innerHTML=barrelsStr(o,x,y,col);return g}
@@ -634,15 +658,14 @@ const sceneHTML=()=>CLOUD1+CLOUD2+GULLS+[['palm','palmL'],['palm','palmR'],['wav
 function build(){
   svg.setAttribute('viewBox',`0 0 ${W} ${W}`);svg.innerHTML='';
   const cells=el('g',{});let deco='',cs='';
-  const baked=S.two&&!flipped();$('felt').classList.toggle('baked',baked);
-  if(!baked)for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
     let sand=false,tintc='';
     if(S.two)sand=S.pl.some(p=>(p.on||p.seat==='net')&&p.gy===y);
     else{const si=[[0,0],[N-1,0],[N-1,N-1],[0,N-1]].findIndex(c=>c[0]===x&&c[1]===y);if(si>=0&&S.pl[si].on)tintc=P[si].c}
     cs+=tileImg(x,y,sand)+(tintc?`<rect x="${x*C+5}" y="${y*C+5}" width="${C-10}" height="${C-10}" rx="9" fill="${tintc}" opacity=".5"/>`:'');
   }
   cells.innerHTML=cs;
-  if(S.two&&!baked)S.pl.forEach((p,i)=>{if(!(p.on||p.seat==='net')||p.gy===null)return;const yy=p.gy*C,f=A(i===0?'flag_red':'flag_blue');deco+=`<image href="${f}" x="8" y="${yy+8}" width="30" height="42"/><image href="${f}" x="${W-38}" y="${yy+8}" width="30" height="42"/>`});
+  if(S.two)S.pl.forEach((p,i)=>{if(!(p.on||p.seat==='net')||p.gy===null)return;const yy=p.gy*C,f=A(i===0?'flag_red':'flag_blue');deco+=`<image href="${f}" x="8" y="${yy+8}" width="30" height="42"/><image href="${f}" x="${W-38}" y="${yy+8}" width="30" height="42"/>`});
   if(!S.two)deco+=`<ellipse cx="${G*C+C/2}" cy="${G*C+C/2+18}" rx="24" ry="6" fill="#0b3b5c" opacity=".25"/><image href="${A('chest')}" x="${G*C+4}" y="${G*C+2}" width="${C-8}" height="${C-8}"/>`;
   const dg=el('g',{});dg.innerHTML=deco;
   svg.append(cells,dg);
@@ -661,7 +684,7 @@ function drawGhost(){
   gGhost.innerHTML='';$('place').hidden=!(preview&&ptype!=='mouse');
   if(!preview||!human()||mode==='move')return;
   const ok=canFence(S,preview.o,preview.x,preview.y);let r;
-  if(ok){r=barrels(preview.o,preview.x,preview.y,P[S.turn].c);r.setAttribute('opacity',.6)}
+  if(ok){r=barrels(preview.o,preview.x,preview.y,S.turn);r.setAttribute('opacity',.65)}
   else{r=fenceRect(preview.o,preview.x,preview.y);r.setAttribute('fill','none');r.setAttribute('stroke','#6b8aa0');r.setAttribute('stroke-dasharray','6 5');r.setAttribute('stroke-width',2)}
   gGhost.appendChild(r);$('place').disabled=!ok;
 }
@@ -671,7 +694,7 @@ function render(){
   gFences.innerHTML='';
   for(const o of'hv')for(const k in S[o]){
     const[x,y]=k.split(',').map(Number);
-    gFences.appendChild(barrels(o,x,y,S[o][k]>=0?P[S[o][k]].c:null,S.last===o+k?'pop':''));
+    gFences.appendChild(barrels(o,x,y,S[o][k]>=0?S[o][k]:null,S.last===o+k?'pop':''));
   }
   gHints.innerHTML='';
   if(S.puzzle)for(const[x,y]of bluePath())gHints.appendChild(el('circle',{cx:x*C+C/2,cy:y*C+C/2,r:6,fill:P[2].c,opacity:.35}));
@@ -683,6 +706,13 @@ function render(){
   drawGhost();
   const p=S.pl[cur];
   $('modeT').textContent=modeText(game);
+  {const t=$('turnT');let h='';
+    if(S.win>=0)h='';
+    else if(S.puzzle)h=`<i style="--pc:${P[0].c}"></i><span>Make Blue's route <b>${S.puzzle.target}+</b> steps</span>`;
+    else if(hm){const who=(game.kind==='multi'?esc(label(cur))+"'s":'Your')+' turn';
+      h=`<i style="--pc:${P[cur].c}"></i><span><b>${who}</b> · ${mode==='move'?'sail to a dot':'tap a gap for barrels'}</span>`}
+    else h=`<i class="wait" style="--pc:${P[cur].c}"></i><span><b>${esc(label(cur))}</b> ${game.kind==='room'?'is playing…':'is thinking…'}</span>`;
+    t.innerHTML=h;t.hidden=!h}
   if(S.puzzle){const d=allDists(S)[2],t=S.puzzle.target;
     $('who').innerHTML=`<div class="chip c2" style="--pc:${P[2].c}"><b>Blue</b><small>${d} steps</small></div><div class="chip c${d>=t?1:0} cur" style="--pc:${P[0].c}"><b>Goal</b><small>${t}+ steps</small></div>`}
   else{const on=S.pl.map((q,i)=>q.on?`<div class="chip c${i}${i===cur&&S.win<0?' cur':''}" style="--pc:${P[i].c}"><b>${esc(label(i))}</b><small>${BARREL_I}${q.f}</small></div>`:'').filter(Boolean);
@@ -745,7 +775,7 @@ $('place').onclick=()=>{if(preview&&human())tryFence(preview)};
 /* fence tray: tap to pick an orientation, or drag a fence straight onto the board */
 const fl=$('drag');
 function showFloat(o,x,y){const c=svg.getBoundingClientRect().width/N,w=o==='h'?2*c:c*.5,h=o==='h'?c*.5:2*c;
-  if(fl.dataset.o!==o){fl.dataset.o=o;fl.innerHTML=o==='h'?`<svg viewBox="0 ${C-17} ${2*C} 34">${barrelsStr('h',1,1,'')}</svg>`:`<svg viewBox="${C-17} 0 34 ${2*C}">${barrelsStr('v',1,1,'')}</svg>`}
+  if(fl.dataset.o!==o+S.turn){fl.dataset.o=o+S.turn;fl.innerHTML=o==='h'?`<svg viewBox="0 ${C-17} ${2*C} 34">${barrelsStr('h',1,1,S.turn)}</svg>`:`<svg viewBox="${C-17} 0 34 ${2*C}">${barrelsStr('v',1,1,S.turn)}</svg>`}
   Object.assign(fl.style,{display:'block',width:w+'px',height:h+'px',transform:`translate(${x-w/2}px,${y-h/2}px)`})}
 function pieceDown(o,e){
   if(!human()||!S.pl[S.turn].f||e.button>0)return;
@@ -755,7 +785,7 @@ function pieceDown(o,e){
 }
 document.addEventListener('pointermove',e=>{
   if(!drag||e.pointerId!==drag.id)return;
-  if(!drag.moved){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<8)return;drag.moved=true;mode=drag.o;ptype=drag.touch?'touch':'mouse';S.note='';render()}
+  if(!drag.moved){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<(drag.touch?16:8))return;drag.moved=true;mode=drag.o;ptype=drag.touch?'touch':'mouse';S.note='';render()}
   const cx=e.clientX,cy=e.clientY-(drag.touch?56:0),r=svg.getBoundingClientRect();
   const over=cx>r.left-8&&cx<r.right+8&&cy>r.top-8&&cy<r.bottom+8;
   preview=over?nearFence(...ptXY(cx,cy),drag.o):null;
@@ -765,10 +795,10 @@ document.addEventListener('pointermove',e=>{
 function dragEnd(e,cancel){
   if(!drag||e.pointerId!==drag.id)return;
   const d=drag;drag=null;fl.style.display='none';
-  if(cancel){preview=null;render();return}
+  if(cancel){preview=null;if(!d.moved)mode=mode===d.o?'move':d.o;render();return}
   if(!d.moved){setMode(mode===d.o?'move':d.o);return}
   if(preview&&canFence(S,preview.o,preview.x,preview.y)){tryFence(preview);return}
-  S.note=preview?'Barrels can\'t go there.':'';preview=null;mode='move';render();
+  S.note=preview?'Barrels can\'t go there.':'';preview=null;mode=d.o;render();
 }
 document.addEventListener('pointerup',e=>dragEnd(e,false));
 document.addEventListener('pointercancel',e=>dragEnd(e,true));
@@ -811,7 +841,7 @@ const paint=(el,k)=>{const[c,d,t]=MC[k];el.style.setProperty('--tc',c);el.style.
 /* the home picture: the painted board mid-game */
 function boardArt(){
   let o=`<svg viewBox="-76 -86 690 682"><image href="${A('frame')}" x="-75.06" y="-85.31" width="688" height="680.3" preserveAspectRatio="none"/>`;
-  for(const[d,x,y]of[['h',2,3],['v',6,2],['h',6,5],['v',3,6],['h',5,7]])o+=barrelsStr(d,x,y,'');
+  for(const[d,x,y,w]of[['h',2,3,0],['v',6,2,2],['h',6,5,0],['v',3,6,2],['h',5,7,2]])o+=barrelsStr(d,x,y,w);
   o+=`<g transform="translate(270 150)">${shipImg(2,66)}</g><g transform="translate(330 390)">${shipImg(0,66)}</g>`;
   return o+'</svg>';
 }
