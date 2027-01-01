@@ -182,11 +182,6 @@ header{position:relative}
 .match{position:relative;isolation:isolate;max-width:480px;margin:0 auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px 18px;text-align:center;overflow:hidden}
 body:has(#matchView:not([hidden])){background:#f4f6fa}
 .mmbg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(90% 55% at 50% 0%,#dfeaff 0,rgba(244,246,250,0) 70%)}
-.mmbg i{position:absolute;display:block;opacity:.5;animation:drift 9s ease-in-out infinite}
-.mmbg .m{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9 0,var(--c) 40%,var(--d) 100%)}
-.mmbg .w{width:56px;height:10px;border-radius:5px;background:var(--c)}
-.mmbg .w.v{width:10px;height:56px}
-@keyframes drift{50%{transform:translate(var(--dx,12px),-22px) rotate(var(--r,8deg))}}
 .live{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px #e6e9ef;color:var(--mute);font:500 13px Inter,sans-serif}
 .live b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 .live i{width:8px;height:8px;border-radius:50%;background:#2f7bf5;box-shadow:0 0 0 0 rgba(47,123,245,.5);animation:beat 1.6s ease-out infinite}
@@ -233,7 +228,7 @@ body:has(#matchView:not([hidden])){background:#f4f6fa}
 .tip span{display:block;margin-top:2px;color:var(--mute);font-size:13.5px;line-height:1.4}
 #mmCancel{border:0;background:transparent;color:var(--mute)}
 .match .btn{min-width:160px}
-@media(prefers-reduced-motion:reduce){.dot,.pop,.hint,.dot.cur .ring,.mmbg i,.live i,.card.wait .av::after,.reel div,.card.new,.card.new .av,.vs,.card.wait small,.clock.low,.emob,.chip.wig,.emopick,.sheet,.sheet-bg,.stage svg{transition:none;animation:none}}
+@media(prefers-reduced-motion:reduce){.dot,.pop,.hint,.dot.cur .ring,.live i,.card.wait .av::after,.reel div,.card.new,.card.new .av,.vs,.card.wait small,.clock.low,.emob,.chip.wig,.emopick,.sheet,.sheet-bg,.stage svg{transition:none;animation:none}}
 </style>
 </head>
 <body>
@@ -828,9 +823,6 @@ function findMatch(){
   foundNames=[null,null,null,null];const got=[];
   const mv=$('matchView');mv.classList.remove('done');$('mmCancel').hidden=false;
   $('mmT').innerHTML=(need===1?'Finding an opponent':'Finding players')+'<span class="dots"></span>';
-  /* floating pieces in the background */
-  if(!$('mmBg').firstChild){let o='';for(let k=0;k<9;k++){const q=P[k%4],kind=k%3===0?'m':k%3===1?'w':'w v';
-    o+=`<i class="${kind}" style="--c:${q.c};--d:${q.d};left:${k%2?84+(k*7)%10:2+(k*5)%9}%;top:${6+(k*41)%84}%;--dx:${k%2?14:-14}px;--r:${k%2?10:-10}deg;animation-delay:-${k*1.3}s;animation-duration:${8+k%4*2}s"></i>`}$('mmBg').innerHTML=o}
   let on=8200+Math.floor(Math.random()*7400);const showOn=()=>{$('mmOn').textContent=on.toLocaleString('en-US')};showOn();
   const TIPS=[['Fences block everyone','Including you, so check your own path before you drop one.'],['Jump ahead','Standing face to face? Hop right over the other marble.'],['Save a few fences','The last few rows are where a well-placed fence wins games.'],['There is always a way','A fence can never close off every path to the goal.'],['Count the steps','The player with the shorter route is usually winning.']];
   const tp=pickR(TIPS);$('mmTip').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" fill="#fde68a" stroke="#c98a00" stroke-width="1.6" stroke-linejoin="round"/></svg><div><b>Tip · ${tp[0]}</b><span>${tp[1]}</span></div>`;
