@@ -145,6 +145,23 @@ h2{margin:0 0 10px;font-size:19px;font-weight:600;letter-spacing:-.01em}
 .btn.ghost{background:#fff}
 @media(max-width:860px){.frame,.bar,header{width:100%}}
 .who{display:flex;flex-wrap:wrap;gap:8px}
+header{position:relative}
+.emo{flex:none;border-radius:50%}
+.emo[hidden]{display:none}
+.emo svg{width:24px;height:24px}
+.emo[aria-expanded="true"]{background:var(--soft)}
+.emopick{position:absolute;right:0;top:calc(100% + 8px);z-index:25;display:grid;grid-template-columns:repeat(4,52px);gap:4px;padding:10px;border-radius:20px;background:#fff;box-shadow:0 14px 34px rgba(16,24,40,.16),inset 0 0 0 1px #eceff3;transform-origin:top right;animation:epop .16s ease-out}
+.emopick[hidden]{display:none}
+.emopick button{width:52px;height:52px;border:0;border-radius:14px;background:transparent;font-size:30px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s,background .15s}
+.emopick button:hover{background:var(--soft)}
+.emopick button:active{transform:scale(.86)}
+.emopick button:focus-visible{outline:2px solid #2f7bf5;outline-offset:1px}
+@keyframes epop{from{opacity:0;transform:scale(.9)}}
+.emob{position:fixed;z-index:35;pointer-events:none;padding:6px 10px;border:2px solid var(--pc);border-radius:16px;background:#fff;font-size:30px;line-height:1.1;box-shadow:0 10px 24px rgba(16,24,40,.18);animation:ebub 2.6s cubic-bezier(.2,1,.3,1) forwards}
+.emob::before{content:"";position:absolute;left:50%;top:-7px;width:11px;height:11px;margin-left:-6px;border:2px solid var(--pc);border-right:0;border-bottom:0;background:#fff;transform:rotate(45deg)}
+@keyframes ebub{0%{opacity:0;transform:translate(-50%,-8px) scale(.3)}12%{opacity:1;transform:translate(-50%,0) scale(1.15)}22%{transform:translate(-50%,0) scale(1)}80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,8px) scale(.9)}}
+.chip.wig{animation:wig .45s ease-in-out}
+@keyframes wig{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
 .who.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .who.grid .chip{min-width:0;gap:6px;padding:6px 8px 6px 10px;font-size:14px}
 .who.grid .chip .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -216,7 +233,7 @@ body:has(#matchView:not([hidden])){background:#f4f6fa}
 .tip span{display:block;margin-top:2px;color:var(--mute);font-size:13.5px;line-height:1.4}
 #mmCancel{border:0;background:transparent;color:var(--mute)}
 .match .btn{min-width:160px}
-@media(prefers-reduced-motion:reduce){.dot,.pop,.hint,.dot.cur .ring,.mmbg i,.live i,.card.wait .av::after,.reel div,.card.new,.card.new .av,.vs,.card.wait small,.clock.low,.sheet,.sheet-bg,.stage svg{transition:none;animation:none}}
+@media(prefers-reduced-motion:reduce){.dot,.pop,.hint,.dot.cur .ring,.mmbg i,.live i,.card.wait .av::after,.reel div,.card.new,.card.new .av,.vs,.card.wait small,.clock.low,.emob,.chip.wig,.emopick,.sheet,.sheet-bg,.stage svg{transition:none;animation:none}}
 </style>
 </head>
 <body>
@@ -257,6 +274,8 @@ body:has(#matchView:not([hidden])){background:#f4f6fa}
     <button class="btn icon" id="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h1>Fence Race</h1>
     <p id="modeT"></p>
+    <button class="btn icon emo" id="emo" aria-label="Send an emoji" aria-expanded="false" aria-controls="emoPick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/></svg></button>
+    <div class="emopick" id="emoPick" role="group" aria-label="Emojis" hidden></div>
   </header>
   <section class="main">
     <div class="bar"><div class="who" id="who"></div></div>
@@ -374,6 +393,7 @@ function act(a){
   }else if(S.win<0)S.turn=nextTurn(S.turn);
   S.seq=(S.seq||0)+1;if(game.kind==='room')netSend();
   mode='move';preview=null;render();schedule();
+  if(game.kind==='solo')botReact(a,hist[hist.length-1]);
 }
 function schedule(){
   clearTimeout(timer);
@@ -505,7 +525,8 @@ function render(){
   $('modeT').textContent=modeText(game);
   if(S.puzzle){const d=allDists(S)[2],t=S.puzzle.target;
     $('who').innerHTML=`<div class="chip" style="--pc:${P[2].c}"><span class="sw"></span>${P[2].name}'s route<small>${d} steps</small></div><div class="chip cur" style="--pc:${d>=t?'#111318':P[0].c}">Goal<small>${t}+ steps</small></div>`}
-  else $('who').innerHTML=S.pl.map((q,i)=>q.on?`<div class="chip${i===cur&&S.win<0?' cur':''}" style="--pc:${P[i].c}"><span class="sw"></span><span class="nm">${label(i)}</span><small><i></i>${q.f}</small>${S.clk?`<span class="clock" data-i="${i}"></span>`:''}</div>`:'').join('');
+  else $('who').innerHTML=S.pl.map((q,i)=>q.on?`<div class="chip${i===cur&&S.win<0?' cur':''}" data-i="${i}" style="--pc:${P[i].c}"><span class="sw"></span><span class="nm">${label(i)}</span><small><i></i>${q.f}</small>${S.clk?`<span class="clock" data-i="${i}"></span>`:''}</div>`:'').join('');
+  $('emo').hidden=!!S.puzzle;if(S.puzzle)closeEmo();
   $('who').classList.toggle('grid',!S.puzzle&&S.pl.filter(q=>q.on).length>2);syncClock();
   if(S.note){toast(S.note);S.note=''}
   $('tray').style.setProperty('--pc',P[cur].c);$('drag').style.setProperty('--pc',P[cur].c);
@@ -612,6 +633,43 @@ $('newg').onclick=()=>{
   newGame()};
 $('again').onclick=()=>{if(game.kind==='puzzle'&&S.win>=0&&game.p<2)game.p++;if(game.kind==='room'){if(net.host)startRoomGame();return}if(game.kind==='solo'){findMatch();return}newGame()};
 $('home').onclick=()=>{leaveRoom();openMenu()};
+/* ---------- emoji reactions ---------- */
+const EMO=['👋','😂','😮','😎','😡','😭','👏','🔥'];
+const REPLY=[[0,0,6],[1,1,3],[1,3,5],[3,1,7],[1,3,3],[1,6,3],[6,0,7],[7,3,6]];
+let emoLast=0,botEmoLast=0;
+$('emoPick').innerHTML=EMO.map((e,k)=>`<button data-e="${k}" aria-label="Send ${e}">${e}</button>`).join('');
+function closeEmo(){$('emoPick').hidden=true;$('emo').setAttribute('aria-expanded','false')}
+$('emo').onclick=e=>{e.stopPropagation();const open=$('emoPick').hidden;$('emoPick').hidden=!open;$('emo').setAttribute('aria-expanded',open);if(open)$('emoPick').querySelector('button').focus()};
+$('emoPick').onclick=e=>{const b=e.target.closest('[data-e]');if(b)sendEmo(+b.dataset.e)};
+document.addEventListener('pointerdown',e=>{if(!$('emoPick').hidden&&!e.target.closest('#emoPick,#emo'))closeEmo()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('emoPick').hidden){closeEmo();$('emo').focus()}});
+/* a bubble under the player's box */
+function showEmo(i,e){
+  if($('gameView').hidden)return;
+  const chip=document.querySelector(`#who .chip[data-i="${i}"]`);if(!chip)return;
+  const r=chip.getBoundingClientRect(),b=document.createElement('div');
+  b.className='emob';b.textContent=EMO[e];b.style.setProperty('--pc',P[i].c);b.style.left=(r.left+r.width/2)+'px';b.style.top=(r.bottom+10)+'px';
+  document.body.appendChild(b);setTimeout(()=>b.remove(),2700);
+  chip.classList.remove('wig');void chip.offsetWidth;chip.classList.add('wig');
+}
+const mySeat=()=>game.kind==='room'?net.me:game.kind==='solo'?S.pl.findIndex(q=>q.seat==='you'):S.turn;
+function sendEmo(e){
+  closeEmo();const now=Date.now();if(now-emoLast<1000||!S)return;emoLast=now;
+  const i=mySeat();if(i<0||!S.pl[i]||!S.pl[i].on)return;
+  showEmo(i,e);
+  if(game.kind==='room'&&net.r)Promise.resolve().then(()=>net.r.send({S:{...S,note:''},E:{i,e}})).catch(()=>{});
+  if(game.kind==='solo'&&Math.random()<.6){const bots=S.pl.map((q,k)=>q.on&&q.seat==='bot'?k:-1).filter(k=>k>=0);if(bots.length)botEmote(pickR(bots),pickR(REPLY[e]),900+Math.random()*1700,true)}
+}
+/* quick match players react now and then, like people do */
+function botEmote(i,e,ms,force){
+  if(!force&&Date.now()-botEmoLast<15000)return;botEmoLast=Date.now();
+  const g=S.gen;setTimeout(()=>{if(S&&S.gen===g&&!menuOpen)showEmo(i,e)},ms);
+}
+function botReact(a,before){
+  if(!before)return;const bots=S.pl.map((q,k)=>q.on&&q.seat==='bot'?k:-1).filter(k=>k>=0);if(!bots.length)return;
+  if(S.win>=0){if(S.pl[S.win].seat==='bot'){if(Math.random()<.6)botEmote(S.win,pickR([3,1,7]),700,true)}else if(Math.random()<.7)botEmote(pickR(bots),pickR([6,5,2]),900,true);return}
+  if(a.t==='f'&&before.pl[before.turn].seat==='you'){const d0=allDists(before),d1=allDists(S);const hit=bots.filter(k=>d1[k]-d0[k]>=3);if(hit.length&&Math.random()<.45)botEmote(pickR(hit),pickR([4,2,5]),600+Math.random()*900)}
+}
 /* ---------- home screen ---------- */
 const plural=(n,w)=>n+' '+w+(n>1?'s':'');
 const modeText=g=>g.kind==='solo'?'Quick match':g.kind==='multi'?'Pass & play · '+g.h:g.kind==='room'?'Room '+net.code:'Puzzle · '+PZ[g.p].n;
@@ -825,6 +883,11 @@ function cleanState(x){
   const out={two:true,gen:x.gen,seq:x.seq,pl,h:fz(x.h),v:fz(x.v),turn:x.turn,win:x.win,last,note:'',clk};if(x.timeout===0||x.timeout===2)out.timeout=x.timeout;return out;
 }
 function receive(m){
+  receiveState(m);
+  const E=m.data&&m.data.E;
+  if(E&&game.kind==='room'&&(E.i===0||E.i===2)&&E.i!==net.me&&Number.isInteger(E.e)&&E.e>=0&&E.e<EMO.length)showEmo(E.i,E.e);
+}
+function receiveState(m){
   const x=cleanState(m.data&&m.data.S);if(!x)return;
   const newer=!S||game.kind!=='room'||!S.gen||x.gen>S.gen||(x.gen===S.gen&&x.seq>S.seq);
   if(!newer)return;
