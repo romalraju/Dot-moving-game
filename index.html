@@ -18,7 +18,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,.btn,.chip,.brand b,.opts button{font-family:Outfit,Inter,system-ui,sans-serif}
-h1,h2,.cta,.tile,.logo,.me b,.trophy{font-family:Fredoka,Outfit,system-ui,sans-serif}
+h1,h2,.cta,.logo,.trophy{font-family:Fredoka,Outfit,system-ui,sans-serif}
 .wrap{max-width:760px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,16px) 40px;display:flex;flex-direction:column;align-items:center;gap:clamp(16px,2.4vw,24px)}
 header{width:min(100%,max(320px,calc(100vh - 250px)));display:flex;align-items:center;gap:12px}
 h1{margin:0;font-size:clamp(26px,3.8vw,32px);line-height:1.05;font-weight:700;letter-spacing:-.01em}
@@ -26,40 +26,54 @@ header p{margin:0 0 0 auto;color:var(--mute);font-size:14px;white-space:nowrap}
 .icon{width:44px;padding:0;display:grid;place-items:center}
 .icon svg{width:22px;height:22px;flex:none}
 .screen[hidden]{display:none}
-.home{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;gap:14px;padding:clamp(14px,3vw,28px) max(4vw,16px) 36px}
-.brand{display:flex;align-items:center;gap:10px}
+.home{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;gap:16px;padding:16px 18px 32px}
+body:has(#homeView:not([hidden])){background:#f4f6fa}
 .home button{color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.home button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.me{display:flex;align-items:center;gap:10px}
-.me .av{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9 0,#2f7bf5 38%,#1a56c4 100%);box-shadow:0 3px 0 #e4e6ea}
-.me b{display:block;font-size:17px;font-weight:600;line-height:1.1}
-.lv{display:flex;align-items:center;gap:6px;color:var(--mute);font:500 12px Inter,sans-serif}
-.lv span{width:74px;height:7px;border-radius:4px;background:var(--groove);overflow:hidden}
-.lv i{display:block;height:100%;border-radius:4px;background:#f7b500}
-.trophy{display:flex;align-items:center;gap:6px;padding:7px 14px 7px 10px;border-radius:999px;background:var(--soft);font-size:17px;font-weight:600;box-shadow:0 3px 0 #e4e6ea}
-.trophy svg{width:22px;height:22px}
-.logo{margin:6px 0 0;text-align:center;font-size:clamp(42px,12vw,56px);font-weight:700;line-height:1;letter-spacing:-.01em}
+.home button:focus-visible{outline:3px solid #2f7bf5;outline-offset:3px}
+/* top bar: wordmark and your record */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.logo{display:flex;align-items:center;gap:9px;margin:0;font:700 22px/1 Fredoka,sans-serif;letter-spacing:-.01em}
 .logo em{font-style:normal;color:#2f7bf5}
-.tag{margin:6px 0 0;text-align:center;color:var(--mute);font-size:15px}
-.stage{position:relative;display:flex;justify-content:center;perspective:900px;margin:-2px 0 2px}
-.stage::before{content:"";position:absolute;left:12%;right:12%;bottom:16%;height:26%;border-radius:50%;background:radial-gradient(closest-side,rgba(17,19,24,.16),transparent);filter:blur(6px)}
-.stage svg{position:relative;width:min(74%,320px);transform:rotateX(32deg) rotateZ(-10deg);animation:float 6s ease-in-out infinite}
-@keyframes float{50%{transform:rotateX(32deg) rotateZ(-10deg) translateY(-8px)}}
-.resume{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;border:1px solid var(--line);border-radius:16px;background:#fff;font:600 16px Fredoka,sans-serif!important;box-shadow:0 4px 0 #e4e6ea}
+.logo .mark{flex:none;width:32px;height:32px;border-radius:10px;background:#2f7bf5;display:grid;place-items:center;box-shadow:0 2px 0 #1a56c4}
+.logo .mark svg{width:20px;height:20px}
+.stats{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 10px;border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.05),inset 0 0 0 1px #e6e9ef;font:600 14px/1 Fredoka,sans-serif}
+.trophy{display:flex;align-items:center;gap:5px}
+.trophy svg{width:18px;height:18px}
+.stats .sep{width:1px;height:16px;background:#e6e9ef}
+.lv{display:flex;align-items:center;gap:7px;color:var(--ink)}
+.lv span{width:34px;height:6px;border-radius:3px;background:var(--groove);overflow:hidden}
+.lv i{display:block;height:100%;border-radius:3px;background:#2f7bf5}
+/* hero card */
+.hero{display:flex;flex-direction:column;gap:12px;padding:14px 14px 16px;border-radius:28px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px rgba(16,24,40,.06)}
+.stage{position:relative;display:grid;place-items:center;padding:22px 0 24px;border-radius:20px;background:radial-gradient(120% 90% at 50% 0%,#e3eeff 0,#f3f7ff 60%,#f7f9fd 100%);overflow:hidden}
+.stage svg{position:relative;width:min(60%,230px);filter:drop-shadow(0 12px 16px rgba(26,86,196,.14));animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+.hero h2{margin:4px 6px 0;font:700 25px/1.15 Fredoka,sans-serif;letter-spacing:-.01em}
+.hero p{margin:-4px 6px 4px;color:var(--mute);font-size:15px;line-height:1.45}
+.cta{--tc:#2f7bf5;--td:#1a56c4;--tt:#fff;display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 12px 10px 20px;border:0;border-radius:18px;background:var(--tc);color:var(--tt)!important;text-align:left;box-shadow:0 4px 0 var(--td);transition:transform .08s,box-shadow .08s}
+.cta span{flex:1;display:flex;flex-direction:column;gap:2px;font:700 21px/1.1 Fredoka,sans-serif}
+.cta small{font:500 13.5px Inter,sans-serif;opacity:.85}
+.cta .go{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.2)}
+.cta .go svg{width:18px;height:18px}
+.cta:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--td)}
+.cta:disabled{opacity:.45;cursor:default}
+#start{justify-content:center;min-height:58px;padding:10px 20px;text-align:center;font:700 21px/1.1 Fredoka,sans-serif}
+.resume{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;border:0;border-radius:18px;background:#fff;font:600 16px Fredoka,sans-serif!important;box-shadow:0 1px 2px rgba(16,24,40,.05),inset 0 0 0 1px #e6e9ef}
 .resume[hidden]{display:none}
 .resume i{width:10px;height:10px;border-radius:50%;background:#2f7bf5;box-shadow:0 0 0 4px rgba(47,123,245,.18)}
-.cta{--tc:#2f7bf5;--td:#1a56c4;--tt:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:72px;padding:10px 20px;border:0;border-radius:22px;background:var(--tc);color:var(--tt)!important;font-size:26px;font-weight:700;line-height:1.05;box-shadow:0 6px 0 var(--td);transition:transform .08s,box-shadow .08s;cursor:pointer}
-.cta small{font:500 14px Inter,sans-serif;opacity:.85}
-.cta:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 var(--td)}
-.cta:disabled{opacity:.45;cursor:default}
-#modes{display:flex;flex-direction:column;gap:20px}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:118px;padding:14px 6px 12px;border:0;border-radius:22px;background:var(--tc);color:var(--tt,#fff)!important;font-size:18px;font-weight:600;line-height:1.1;text-align:center;box-shadow:0 5px 0 var(--td);transition:transform .08s,box-shadow .08s}
-.tile:active{transform:translateY(4px);box-shadow:0 1px 0 var(--td)}
-.tile .gl{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.22)}
-.tile .gl svg{width:30px;height:30px}
-.tile .badge{position:absolute;top:8px;right:8px;padding:1px 8px;border-radius:999px;background:#fff;color:var(--ink);font:700 12px/1.6 Inter,sans-serif}
+/* other modes as a quiet list */
+.sect{margin:4px 6px -6px;color:var(--mute);font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+#modes{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:12px 14px 12px 12px;border:0;border-radius:20px;background:#fff;text-align:left;box-shadow:0 1px 2px rgba(16,24,40,.05),inset 0 0 0 1px #eceff3;transition:transform .1s,box-shadow .15s}
+.row:hover{box-shadow:0 4px 14px rgba(16,24,40,.07),inset 0 0 0 1px #e1e5ec}
+.row:active{transform:scale(.985)}
+.row .gl{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--tc)}
+.row .gl svg{width:26px;height:26px}
+.row .tx{flex:1;min-width:0}
+.row b{display:block;font:600 17px/1.2 Fredoka,sans-serif}
+.row small{display:block;margin-top:2px;color:var(--mute);font:400 13.5px/1.35 Inter,sans-serif}
+.row .badge{flex:none;padding:2px 9px;border-radius:999px;background:#fff4d1;color:#8a6100;font:600 12px/1.6 Inter,sans-serif}
+.row .chev{flex:none;width:18px;height:18px;color:#a3aab6}
 .ic{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--tc)}
 .ic svg{width:30px;height:30px}
 .sheet-bg{position:fixed;inset:0;z-index:39;background:rgba(17,19,24,.34);animation:fade .2s}
@@ -171,13 +185,17 @@ h2{margin:0 0 10px;font-size:19px;font-weight:600;letter-spacing:-.01em}
 <body>
 <div class="home screen" id="homeView">
   <div class="topbar">
-    <div class="me"><span class="av" aria-hidden="true"></span><div><b>You</b><div class="lv" id="lvl"></div></div></div>
-    <div class="trophy" id="wins" title="Wins"></div>
+    <h1 class="logo"><span class="mark" aria-hidden="true"><svg viewBox="0 0 20 20"><rect x="2" y="9" width="16" height="3" rx="1.5" fill="#fff"/><circle cx="10" cy="4.6" r="2.8" fill="#fff" opacity=".75"/><circle cx="10" cy="15.6" r="2.8" fill="#fff"/></svg></span>Fence <em>Race</em></h1>
+    <div class="stats"><span class="trophy" id="wins" title="Wins"></span><span class="sep" aria-hidden="true"></span><span class="lv" id="lvl"></span></div>
   </div>
-  <h1 class="logo">Fence <em>Race</em></h1>
-  <p class="tag">Race to the other side. Block with fences.</p>
-  <div class="stage" id="stage" aria-hidden="true"></div>
+  <section class="hero">
+    <div class="stage" id="stage" aria-hidden="true"></div>
+    <h2>Race across. Block your rivals.</h2>
+    <p>Move a step or drop a fence. First to the far side wins.</p>
+    <div id="ctaBox"></div>
+  </section>
   <button class="resume" id="back" hidden><i></i>Resume game</button>
+  <p class="sect">More ways to play</p>
   <div id="modes"></div>
 </div>
 <div class="sheet-bg" id="sheetBg" hidden></div>
@@ -579,13 +597,14 @@ const TROPHY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5
 const seg=(key,opts,val)=>`<div class="opts" role="group">${opts.map(([v,t])=>`<button data-${key}="${v}" aria-pressed="${val===v}">${t}</button>`).join('')}</div>`;
 function renderMenu(){
   const sv=solvedList(),w=stats().w,lv=1+Math.floor(w/3);
-  $('lvl').innerHTML=`Level ${lv} <span><i style="width:${Math.round((w%3)/3*100)}%"></i></span>`;
+  $('lvl').innerHTML=`Lv ${lv} <span><i style="width:${Math.round((w%3)/3*100)}%"></i></span>`;$('lvl').title=`Level ${lv}`;
   $('wins').innerHTML=TROPHY+w;
   if(!$('stage').firstChild)$('stage').innerHTML=boardArt();
-  const tiles=[['multi','Pass & play',''],['room','Room',''],['puzzle','Puzzle',`${sv.length}/3`]];
-  $('modes').innerHTML=`<button class="cta" data-k="solo">Play online<small>Quick match with players</small></button>
-  <div class="tiles">${tiles.map(([k,t,b])=>`<button class="tile" data-k="${k}"><span class="gl">${ICON[k]}</span>${t}${b?`<span class="badge">${b}</span>`:''}</button>`).join('')}</div>`;
-  $('modes').querySelectorAll('[data-k]').forEach(el=>paint(el,el.dataset.k));
+  const CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+  $('ctaBox').innerHTML=`<button class="cta" data-k="solo"><span>Play online<small>Quick match · 2 to 4 players</small></span><i class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5.5v13l10.5-6.5z"/></svg></i></button>`;
+  const rows=[['multi','Pass & play','2 to 4 players on this device',''],['room','Room','Play a friend anywhere with a code',''],['puzzle','Daily puzzle','Three new puzzles every day',`${sv.length}/3`]];
+  $('modes').innerHTML=rows.map(([k,t,d,b])=>`<button class="row" data-k="${k}"><span class="gl" aria-hidden="true">${ICON[k]}</span><span class="tx"><b>${t}</b><small>${d}</small></span>${b?`<span class="badge">${b}</span>`:''}${CHEV}</button>`).join('');
+  $('homeView').querySelectorAll('[data-k]').forEach(el=>paint(el,el.dataset.k));
   $('back').hidden=!(S&&S.win<0&&hist.length&&game.kind!=='room'&&!S.puzzle);
   if(!$('sheet').hidden)renderSheet();
 }
@@ -602,11 +621,11 @@ function renderSheet(){
   const ci=$('codeIn');if(ci){ci.value=g.code;ci.oninput=()=>{ci.value=ci.value.toUpperCase().replace(/[^A-Z0-9]/g,'');pick.code=ci.value}}
 }
 function openSheet(k){pick.kind=k;renderSheet();$('sheet').hidden=$('sheetBg').hidden=false;(k==='room'&&pick.rm==='join'?$('codeIn'):$('start')).focus()}
-function closeSheet(){if($('sheet').hidden)return;$('sheet').hidden=$('sheetBg').hidden=true;const r=$('modes').querySelector(`[data-k="${pick.kind}"]`);if(r)r.focus()}
+function closeSheet(){if($('sheet').hidden)return;$('sheet').hidden=$('sheetBg').hidden=true;const r=$('homeView').querySelector(`[data-k="${pick.kind}"]`);if(r)r.focus()}
 function showGame(){menuOpen=false;$('homeView').hidden=true;$('matchView').hidden=true;$('gameView').hidden=false}
 function openMenu(){clearTimeout(timer);stopMatch();menuOpen=true;$('sheet').hidden=$('sheetBg').hidden=true;$('matchView').hidden=true;pick={...game};renderMenu();$('gameView').hidden=true;$('homeView').hidden=false;window.scrollTo(0,0)}
 function closeMenu(){showGame();tKey='';render();schedule()}
-$('modes').addEventListener('click',e=>{const c=e.target.closest('[data-k]');if(c)openSheet(c.dataset.k)});
+$('homeView').addEventListener('click',e=>{const c=e.target.closest('[data-k]');if(c)openSheet(c.dataset.k)});
 $('shBody').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   for(const f of['b','h','p'])if(b.dataset[f]!==undefined)pick[f]=+b.dataset[f];if(b.dataset.rm)pick.rm=b.dataset.rm;
