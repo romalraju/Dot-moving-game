@@ -402,6 +402,13 @@ body:has(#gameView:not([hidden])) .sc-cloud1,body:has(#gameView:not([hidden])) .
 .hint{animation:hintp 1.1s ease-in-out infinite alternate}
 @keyframes hintp{from{opacity:.75}to{opacity:1}}
 @media(max-width:480px){#gameView{padding-left:6px;padding-right:6px}.turn{font-size:13px}}
+/* ================= FIXES: tray art in every state, pill spacing ================= */
+#tray .piece,#tray .piece:hover,#tray .piece:active,#tray .piece:disabled,#tray .piece[aria-pressed=true]{background-color:transparent!important;background-position:center!important;background-size:100% 100%!important;background-repeat:no-repeat!important;border:0!important}
+#fH,#fH:hover,#fH:active,#fH:disabled,#fH[aria-pressed=true]{background-image:url(assets/tray_h.webp)!important}
+#fV,#fV:hover,#fV:active,#fV:disabled,#fV[aria-pressed=true]{background-image:url(assets/tray_v.webp)!important}
+@media(hover:hover){#tray .piece:hover:not(:disabled){filter:brightness(1.07)}}
+@media(hover:none){#tray .piece:hover{filter:none}}
+#gameView .chip b{margin-left:7px}
 @media(prefers-reduced-motion:reduce){.turn i.wait,.dot,.pop,.hint,.dot.cur .ring,.radar i,.slot.new,.clock.low,.sheet,.sheet-bg,.stage svg{transition:none;animation:none}}
 </style>
 </head>
@@ -639,11 +646,11 @@ const SHIP=['ship_red','ship_yellow','ship_blue','ship_purple'];
 const shipImg=(i,sz)=>`<image href="${A(SHIP[i])}" x="${-sz/2}" y="${-sz/2-5}" width="${sz}" height="${sz}"/>`;
 /* a row of three barrels (or rocks for a puzzle's fixed reefs) covering two squares */
 function barrelsStr(o,x,y,col){ /* col: owner index, null for a rock, '' for plain wood */
-  const L=2*C-6,bl=L/3,st=(o==='h'?(x-1)*C:(y-1)*C)+3;let out='';
+  const L=2*C-12,bl=L/3,st=(o==='h'?(x-1)*C:(y-1)*C)+6;let out='';
   for(let k=0;k<3;k++){const m=st+bl/2+k*bl;
     if(col===null){const cx=o==='h'?m:x*C,cy=o==='h'?y*C:m;out+=`<g transform="translate(${cx} ${cy})"><ellipse rx="${bl/2+1}" ry="${13+(k%2)*2}" fill="#7d8896" stroke="#3f4752" stroke-width="2.5"/><ellipse cx="-4" cy="-5" rx="${bl/5}" ry="4" fill="#fff" opacity=".35"/></g>`;continue}
     const f=A('barrel_'+o+(typeof col==='number'?'_'+col:''));
-    out+=o==='h'?`<image href="${f}" x="${m-22}" y="${y*C-17}" width="44" height="34"/>`:`<image href="${f}" x="${x*C-17}" y="${m-22}" width="34" height="44"/>`}
+    out+=o==='h'?`<image href="${f}" x="${m-bl/2-1}" y="${y*C-14}" width="${bl+2}" height="28"/>`:`<image href="${f}" x="${x*C-14}" y="${m-bl/2-1}" width="28" height="${bl+2}"/>`}
   return out;
 }
 function barrels(o,x,y,col,cls){const g=el('g',{class:cls||''});g.innerHTML=barrelsStr(o,x,y,col);return g}
@@ -710,7 +717,7 @@ function render(){
     if(S.win>=0)h='';
     else if(S.puzzle)h=`<i style="--pc:${P[0].c}"></i><span>Make Blue's route <b>${S.puzzle.target}+</b> steps</span>`;
     else if(hm){const who=(game.kind==='multi'?esc(label(cur))+"'s":'Your')+' turn';
-      h=`<i style="--pc:${P[cur].c}"></i><span><b>${who}</b> · ${mode==='move'?'sail to a dot':'tap a gap for barrels'}</span>`}
+      h=`<i style="--pc:${P[cur].c}"></i><span><b>${who}</b> · ${mode==='move'?'sail your ship':'drop barrels in a gap'}</span>`}
     else h=`<i class="wait" style="--pc:${P[cur].c}"></i><span><b>${esc(label(cur))}</b> ${game.kind==='room'?'is playing…':'is thinking…'}</span>`;
     t.innerHTML=h;t.hidden=!h}
   if(S.puzzle){const d=allDists(S)[2],t=S.puzzle.target;
