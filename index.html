@@ -24,7 +24,7 @@ header{width:min(100%,max(320px,calc(100vh - 250px)));display:flex;align-items:c
 h1{margin:0;font-size:clamp(26px,3.8vw,32px);line-height:1.05;font-weight:700;letter-spacing:-.01em}
 header p{margin:0 0 0 auto;color:var(--mute);font-size:14px;white-space:nowrap}
 .icon{width:44px;padding:0;display:grid;place-items:center}
-.icon svg{width:22px;height:22px}
+.icon svg{width:22px;height:22px;flex:none}
 .screen[hidden]{display:none}
 .home{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;gap:14px;padding:clamp(14px,3vw,28px) max(4vw,16px) 36px}
 .brand{display:flex;align-items:center;gap:10px}
@@ -32,7 +32,7 @@ header p{margin:0 0 0 auto;color:var(--mute);font-size:14px;white-space:nowrap}
 .home button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .me{display:flex;align-items:center;gap:10px}
-.me .av{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9 0,#f04452 38%,#c81e2e 100%);box-shadow:0 3px 0 #e4e6ea}
+.me .av{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9 0,#2f7bf5 38%,#1a56c4 100%);box-shadow:0 3px 0 #e4e6ea}
 .me b{display:block;font-size:17px;font-weight:600;line-height:1.1}
 .lv{display:flex;align-items:center;gap:6px;color:var(--mute);font:500 12px Inter,sans-serif}
 .lv span{width:74px;height:7px;border-radius:4px;background:var(--groove);overflow:hidden}
@@ -40,7 +40,7 @@ header p{margin:0 0 0 auto;color:var(--mute);font-size:14px;white-space:nowrap}
 .trophy{display:flex;align-items:center;gap:6px;padding:7px 14px 7px 10px;border-radius:999px;background:var(--soft);font-size:17px;font-weight:600;box-shadow:0 3px 0 #e4e6ea}
 .trophy svg{width:22px;height:22px}
 .logo{margin:6px 0 0;text-align:center;font-size:clamp(42px,12vw,56px);font-weight:700;line-height:1;letter-spacing:-.01em}
-.logo em{font-style:normal;color:#f04452}
+.logo em{font-style:normal;color:#2f7bf5}
 .tag{margin:6px 0 0;text-align:center;color:var(--mute);font-size:15px}
 .stage{position:relative;display:flex;justify-content:center;perspective:900px;margin:-2px 0 2px}
 .stage::before{content:"";position:absolute;left:12%;right:12%;bottom:16%;height:26%;border-radius:50%;background:radial-gradient(closest-side,rgba(17,19,24,.16),transparent);filter:blur(6px)}
@@ -48,8 +48,8 @@ header p{margin:0 0 0 auto;color:var(--mute);font-size:14px;white-space:nowrap}
 @keyframes float{50%{transform:rotateX(32deg) rotateZ(-10deg) translateY(-8px)}}
 .resume{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;border:1px solid var(--line);border-radius:16px;background:#fff;font:600 16px Fredoka,sans-serif!important;box-shadow:0 4px 0 #e4e6ea}
 .resume[hidden]{display:none}
-.resume i{width:10px;height:10px;border-radius:50%;background:#f04452;box-shadow:0 0 0 4px rgba(240,68,82,.18)}
-.cta{--tc:#f04452;--td:#c81e2e;--tt:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:72px;padding:10px 20px;border:0;border-radius:22px;background:var(--tc);color:var(--tt)!important;font-size:26px;font-weight:700;line-height:1.05;box-shadow:0 6px 0 var(--td);transition:transform .08s,box-shadow .08s;cursor:pointer}
+.resume i{width:10px;height:10px;border-radius:50%;background:#2f7bf5;box-shadow:0 0 0 4px rgba(47,123,245,.18)}
+.cta{--tc:#2f7bf5;--td:#1a56c4;--tt:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:72px;padding:10px 20px;border:0;border-radius:22px;background:var(--tc);color:var(--tt)!important;font-size:26px;font-weight:700;line-height:1.05;box-shadow:0 6px 0 var(--td);transition:transform .08s,box-shadow .08s;cursor:pointer}
 .cta small{font:500 14px Inter,sans-serif;opacity:.85}
 .cta:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 var(--td)}
 .cta:disabled{opacity:.45;cursor:default}
@@ -107,15 +107,16 @@ svg{display:block;width:100%;height:auto;touch-action:manipulation;user-select:n
 #drag{position:fixed;left:0;top:0;z-index:30;display:none;pointer-events:none;border-radius:8px;background:var(--pc);opacity:.85;box-shadow:0 8px 20px rgba(17,19,24,.2)}
 .seg{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px;flex:1 1 220px}
 .btn{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-size:16px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
+.btn.icon{padding:0}
 .seg .btn{flex:1;border-color:transparent;background:transparent}
 .seg .btn[aria-pressed=true]{background:#fff;border-color:var(--line);box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .btn:hover:not(:disabled){border-color:#c9ccd3}
 .seg .btn:hover:not(:disabled){border-color:transparent;background:rgba(255,255,255,.6)}
 .btn:disabled{opacity:.4;cursor:default}
 .btn:focus-visible,.mode:focus-visible,.opts button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.btn.go{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:0 4px 0 #000;transition:transform .08s,box-shadow .08s,background .15s}
-.btn.go:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #000}
-.btn.go:hover:not(:disabled){background:#2b2f38}
+.btn.go{background:#2f7bf5;border-color:#2f7bf5;color:#fff;box-shadow:0 4px 0 #1a56c4;transition:transform .08s,box-shadow .08s,background .15s}
+.btn.go:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #1a56c4}
+.btn.go:hover:not(:disabled){background:#2568d8}
 h2{margin:0 0 10px;font-size:19px;font-weight:600;letter-spacing:-.01em}
 .sw{width:18px;height:18px;border-radius:50%;background:var(--pc)}
 .win{position:absolute;inset:0;display:none;place-items:center;border-radius:22px;background:rgba(255,255,255,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);overflow:auto;padding:10px}
@@ -187,7 +188,7 @@ h2{margin:0 0 10px;font-size:19px;font-weight:600;letter-spacing:-.01em}
   <button class="cta" id="start">Play</button>
 </div>
 <div class="match screen" id="matchView" hidden aria-live="polite">
-  <div class="radar" id="radar"><i></i><i></i><i></i><svg viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="mr" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".35" stop-color="#f04452"/><stop offset="1" stop-color="#c81e2e"/></radialGradient></defs><circle cx="20" cy="20" r="18" fill="url(#mr)"/></svg></div>
+  <div class="radar" id="radar"><i></i><i></i><i></i><svg viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="mr" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".35" stop-color="#2f7bf5"/><stop offset="1" stop-color="#1a56c4"/></radialGradient></defs><circle cx="20" cy="20" r="18" fill="url(#mr)"/></svg></div>
   <h2 id="mmT">Finding an opponent</h2>
   <p id="mmP">Searching · 0:00</p>
   <div class="slots" id="mmSlots"></div>
@@ -214,7 +215,7 @@ h2{margin:0 0 10px;font-size:19px;font-weight:600;letter-spacing:-.01em}
           <span class="cnt" id="fCount" title="Fences left">0</span>
           <button class="piece" id="fV" aria-pressed="false" aria-label="Vertical fence" title="Vertical fence — tap, or drag onto the board"><i class="vb"></i></button>
         </div>
-        <button class="btn go" id="place" hidden>Place fence</button>
+        <button class="btn go" id="place" hidden>Place</button>
         <button class="btn" id="undo">Undo</button>
         <button class="btn" id="newg">Restart</button>
       </div>
@@ -226,7 +227,7 @@ h2{margin:0 0 10px;font-size:19px;font-weight:600;letter-spacing:-.01em}
 {
 const C=60,NS='http://www.w3.org/2000/svg';
 let N=11,G=5,W=N*C;
-const P=[{name:'Red',c:'#f04452',d:'#c81e2e'},{name:'Yellow',c:'#f7b500',d:'#c98a00'},{name:'Blue',c:'#2f7bf5',d:'#1a56c4'},{name:'Purple',c:'#8b5cf6',d:'#6236d1'}];
+const P=[{name:'Blue',c:'#2f7bf5',d:'#1a56c4'},{name:'Yellow',c:'#f7b500',d:'#c98a00'},{name:'Red',c:'#f04452',d:'#c81e2e'},{name:'Purple',c:'#8b5cf6',d:'#6236d1'}];
 const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
 const $=id=>document.getElementById(id);
 const svg=$('board');
@@ -445,7 +446,7 @@ function render(){
   const p=S.pl[cur];
   $('modeT').textContent=modeText(game);
   if(S.puzzle){const d=allDists(S)[2],t=S.puzzle.target;
-    $('who').innerHTML=`<div class="chip" style="--pc:${P[2].c}"><span class="sw"></span>Blue's route<small>${d} steps</small></div><div class="chip cur" style="--pc:${d>=t?'#111318':P[0].c}">Goal<small>${t}+ steps</small></div>`}
+    $('who').innerHTML=`<div class="chip" style="--pc:${P[2].c}"><span class="sw"></span>${P[2].name}'s route<small>${d} steps</small></div><div class="chip cur" style="--pc:${d>=t?'#111318':P[0].c}">Goal<small>${t}+ steps</small></div>`}
   else $('who').innerHTML=S.pl.map((q,i)=>q.on?`<div class="chip${i===cur&&S.win<0?' cur':''}" style="--pc:${P[i].c}"><span class="sw"></span>${label(i)}<small><i></i>${q.f}</small>${i===cur&&S.win<0?'<span class="clock"></span>':''}</div>`:'').join('');
   if(S.note){toast(S.note);S.note=''}
   $('tray').style.setProperty('--pc',P[cur].c);$('drag').style.setProperty('--pc',P[cur].c);
@@ -458,7 +459,7 @@ function render(){
   $('newg').disabled=game.kind==='room'&&!net.host;$('again').hidden=game.kind==='room'&&!net.host;
   const w=$('win');w.classList.toggle('show',S.win>=0&&!menuOpen);
   if(S.win>=0&&S.puzzle){w.style.setProperty('--pc',P[2].d);$('winT').textContent='Puzzle solved!';
-    $('winP').textContent=`Blue now needs ${allDists(S)[2]} steps. ${solvedList().length}/3 solved today.`;$('again').textContent=S.puzzle.idx<2?'Next puzzle':'Play again'}
+    $('winP').textContent=`${P[2].name} now needs ${allDists(S)[2]} steps. ${solvedList().length}/3 solved today.`;$('again').textContent=S.puzzle.idx<2?'Next puzzle':'Play again'}
   else if(S.win>=0){const mine=S.pl[S.win].seat==='you'||(S.pl[S.win].seat==='net'&&S.win===net.me);
     if(!S.counted){S.counted=true;if(mine&&(game.kind==='solo'||game.kind==='room'))addWin()}
     w.style.setProperty('--pc',P[S.win].d);$('winT').textContent=label(S.win)+((mine&&(nHumans()===1||game.kind==='room'))?' win!':' wins!');
@@ -560,7 +561,7 @@ const ICON={
  multi:`<svg viewBox="0 0 30 30" fill="#fff"><circle cx="9" cy="9" r="5.2"/><circle cx="21" cy="9" r="5.2" opacity=".75"/><circle cx="9" cy="21" r="5.2" opacity=".75"/><circle cx="21" cy="21" r="5.2"/></svg>`,
  room:`<svg viewBox="0 0 30 30"><path d="M10 15h10" stroke="#fff" stroke-width="2.4" stroke-dasharray="2.4 3" stroke-linecap="round"/><circle cx="6.5" cy="15" r="5.2" fill="#fff"/><circle cx="23.5" cy="15" r="5.2" fill="#fff"/></svg>`,
  puzzle:`<svg viewBox="0 0 30 30" fill="none"><path d="M8 6v13h14" stroke="#111318" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="12" r="4.4" fill="#111318"/></svg>`};
-const MC={solo:['#f04452','#c81e2e','#fff'],multi:['#8b5cf6','#6236d1','#fff'],room:['#2f7bf5','#1a56c4','#fff'],puzzle:['#f7b500','#c98a00','#111318']};
+const MC={solo:['#2f7bf5','#1a56c4','#fff'],multi:['#8b5cf6','#6236d1','#fff'],room:['#f04452','#c81e2e','#fff'],puzzle:['#f7b500','#c98a00','#111318']};
 const paint=(el,k)=>{const[c,d,t]=MC[k];el.style.setProperty('--tc',c);el.style.setProperty('--td',d);el.style.setProperty('--tt',t)};
 /* the home picture: a tilted 9x9 board mid-game */
 function boardArt(){
@@ -569,7 +570,7 @@ function boardArt(){
   for(let y=0;y<M;y++)for(let x=0;x<M;x++){const f=y===0?tint(P[0].c,.16):y===M-1?tint(P[2].c,.16):'#fff';o+=`<rect x="${x*c+5}" y="${y*c+5}" width="${c-10}" height="${c-10}" rx="12" fill="${f}"/>`}
   for(const[d,x,y,k]of[['h',2,3,2],['v',6,2,0],['h',6,5,0],['v',3,6,2],['h',5,7,2]]){const col=P[k].c;
     o+=d==='h'?`<rect x="${(x-1)*c+4}" y="${y*c-8}" width="${2*c-8}" height="16" rx="8" fill="${col}"/>`:`<rect x="${x*c-8}" y="${(y-1)*c+4}" width="16" height="${2*c-8}" rx="8" fill="${col}"/>`}
-  for(const[x,y,id]of[[4,2,'ab'],[5,6,'ar']])o+=`<ellipse cx="${x*c+32}" cy="${y*c+48}" rx="20" ry="7" fill="#111318" opacity=".16"/><circle cx="${x*c+30}" cy="${y*c+30}" r="22" fill="url(#${id})"/>`;
+  for(const[x,y,id]of[[4,2,'ar'],[5,6,'ab']])o+=`<ellipse cx="${x*c+32}" cy="${y*c+48}" rx="20" ry="7" fill="#111318" opacity=".16"/><circle cx="${x*c+30}" cy="${y*c+30}" r="22" fill="url(#${id})"/>`;
   return o+'</svg>';
 }
 function stats(){try{const v=JSON.parse(localStorage.getItem('fence-race-stats'));return v&&v.w>=0?v:{w:0}}catch(e){return{w:0}}}
@@ -594,7 +595,7 @@ function renderSheet(){
     solo:['Play online','Choose a match size',seg('b',[[1,'1 vs 1'],[2,'3 players'],[3,'4 players']],g.b)+`<p class="note">${goal(g.b+1)} · 2 min per move</p>`,'Find a match'],
     multi:['Pass & play','Everyone plays on this device',seg('h',[[2,'2 players'],[3,'3 players'],[4,'4 players']],g.h)+`<p class="note">${goal(g.h)} · 2 min per move</p>`,'Start game'],
     room:['Room',!net.ready?'Connecting…':'Play a friend anywhere',seg('rm',[['create','Create'],['join','Join']],g.rm)+(g.rm==='join'?`<input id="codeIn" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="4" placeholder="CODE" aria-label="Room code">`:`<p class="note">You'll get a 4-letter code to share</p>`),g.rm==='join'?'Join room':'Create room'],
-    puzzle:['Daily puzzle',`${sv.length}/3 solved today`,seg('p',PZ.map((z,i)=>[i,z.n+(sv.includes(i)?' ✓':'')]),g.p)+`<p class="note">Use ${PZ[g.p].k} fences to make Blue's route long enough</p>`,'Play puzzle']}[g.kind];
+    puzzle:['Daily puzzle',`${sv.length}/3 solved today`,seg('p',PZ.map((z,i)=>[i,z.n+(sv.includes(i)?' ✓':'')]),g.p)+`<p class="note">Use ${PZ[g.p].k} fences to make ${P[2].name}'s route long enough</p>`,'Play puzzle']}[g.kind];
   $('shIc').innerHTML=ICON[g.kind];paint($('shIc'),g.kind);paint($('start'),g.kind);
   $('shT').textContent=D[0];$('shP').textContent=D[1];$('shBody').innerHTML=D[2];$('start').textContent=D[3];
   $('start').disabled=g.kind==='room'&&!net.ready;
